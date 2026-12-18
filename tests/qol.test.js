@@ -67,4 +67,17 @@ const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
   ok('keys: no preset key is reserved', ['left', 'right'].every((p) => Object.values(t.KEY_PRESETS[p]).flat().every((k) => k === '' || !['Escape','p','r','h','m','u','t','g'].includes(k))));
   const keep = run(); keep.applyKeyPreset('right'); ok('keys: saved', run({ preset: { 'tetris-settings': keep.st['tetris-settings'] } }).getKeyMap().j === 'left');
 }
+// ---- gallery (appended) ----
+{
+  const t = run();
+  const g = t.THEME_GALLERY;
+  ok('gallery: 8 themes with 10 valid colours each', g.length === 8 && g.every((x) => x.name && Object.keys(t.cleanTheme(x.c)).every((k) => x.c[k] === t.cleanTheme(x.c)[k])));
+  ok('gallery: names are unique', new Set(g.map((x) => x.name)).size === g.length);
+  const link = (() => { t.useMyTheme(g[0].c); return t.themeLink(); })();
+  const u = run(); ok('import: a whole link works', u.importThemeText('hello ' + link + ' bye') === true && u.getMyTheme().bg === g[0].c.bg && u.doc.body.dataset.theme === 'mine');
+  ok('import: junk refused', ['', 'hello', '#theme=zzz', '#theme=' + 'a'.repeat(5000), null, 5].every((x) => run().importThemeText(x) === false));
+  const w = run(); w.importThemeText('#theme=' + Array(10).fill('00ff00').join('-')); ok('import: colours are applied exactly', w.getMyTheme().I === '#00ff00');
+  const v = run(); v.openPanel('theme'); ok('gallery: panel shows the swatches', v.els.themeGallery.children.length === 8);
+  v.els.themeGallery.children[2].L.click(); ok('gallery: clicking one uses it', v.getMyTheme().bg === g[2].c.bg && v.doc.body.dataset.theme === 'mine' && JSON.parse(v.st['tetris-mytheme']).bg === g[2].c.bg);
+}
 console.log(`${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);

@@ -88,7 +88,11 @@ function onEscape() {
 
 // ---------- gamepad ----------
 // d-pad / left stick move, A or B rotate, X/Y/bumpers hold, up or triggers hard drop, Start pause menu, Back restart.
-const PAD_BUTTONS = { 14: 'left', 15: 'right', 13: 'down', 12: 'drop', 0: 'rotate', 1: 'rotate', 2: 'hold', 3: 'hold', 4: 'hold', 5: 'hold', 6: 'drop', 7: 'drop' };
+// Rebindable in Settings > Gamepad (js/gamepad.js): padMap says which buttons do each action.
+const PAD_DEFAULT_MAP = { left: [14], right: [15], down: [13], drop: [12, 6, 7], rotate: [0, 1], hold: [2, 3, 4, 5] };
+const PAD_BUTTONS = {};   // button index -> action, rebuilt from padMap
+function rebuildPadButtons(map) { Object.keys(PAD_BUTTONS).forEach((k) => delete PAD_BUTTONS[k]); for (const a of Object.keys(map)) for (const b of map[a]) PAD_BUTTONS[b] = a; }
+rebuildPadButtons(PAD_DEFAULT_MAP);
 const padPrev = {};   // pad index -> Set of actions that were down last poll
 
 function padActions(pad) {
@@ -106,6 +110,8 @@ function padActions(pad) {
 
 function pollGamepads() {
   const pads = typeof navigator !== 'undefined' && navigator.getGamepads ? Array.from(navigator.getGamepads() || []) : [];
+  if (typeof padWatch === 'function') padWatch(pads);   // the mapping screen listens to every button
+  if (typeof padCapturing === 'function' && padCapturing()) return;   // while choosing a button, the game ignores the pad
   pads.forEach((pad, i) => {
     if (!pad) return;
     const game = i === 0 ? g1 : (i === 1 && mode === 'versus' ? g2 : null);

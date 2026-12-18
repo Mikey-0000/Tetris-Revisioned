@@ -456,9 +456,12 @@ class Game {
     const tr = this.trainer;
     if (!this.hint) return null;
     const at = (cells) => cells.map(([x, y]) => x + ',' + y).sort().join(' ');
+    const mineScore = this.hint.exact ? 0 : aiPlacementScore(this, p.cells, p.x, p.y);
     const good = this.hint.exact
       ? at(p.cells.map(([cx, cy]) => [p.x + cx, p.y + cy])) === at(this.hint.cells)   // a drill with one right answer
-      : aiPlacementScore(this, p.cells, p.x, p.y) >= this.hint.score - 1e-9;
+      : mineScore >= this.hint.score - 1e-9;
+    this.lastPlaced = { kind: p.kind, cells: p.cells, x: p.x, y: p.y };          // for the replay analysis
+    this.lastLoss = good || this.hint.exact ? 0 : this.hint.score - mineScore;
     tr.total++;
     if (good) { tr.matches++; tr.streak++; tr.best = Math.max(tr.best, tr.streak); } else tr.streak = 0;
     if (this.onJudge) this.onJudge(good, tr);

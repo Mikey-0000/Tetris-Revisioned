@@ -122,18 +122,21 @@ const settle = (t, n) => { for (let i = 0; i < n; i++) t.tick(STEP); };
 // ---------- sound packs ----------
 {
   const t = run();
-  ok('packs: four of them', t.SOUND_PACKS.join() === 'synth,chiptune,piano,arcade');
+  ok('packs: seven of them', t.SOUND_PACKS.join() === 'synth,chiptune,piano,arcade,bells,bubble,laser');
   const tones = (pack, name) => { t.setSetting('soundPack', pack); return t.packTones(name); };
   ok('synth pack is the original sound', JSON.stringify(tones('synth', 'drop')) === JSON.stringify(t.SOUNDS.drop));
   ok('chiptune: square waves only', tones('chiptune', 'clear4').every((x) => x[2] === 'square'));
   ok('piano: soft waves with overtones', tones('piano', 'clear1').every((x) => x[2] === 'triangle' || x[2] === 'sine') && tones('piano', 'clear1').length === 6);
   ok('arcade: pitch slides, up for clears and down for drops', tones('arcade', 'clear1')[0][5] > tones('arcade', 'clear1')[0][0] && tones('arcade', 'drop')[0][5] < tones('arcade', 'drop')[0][0]);
+  ok('bells: sine partials that ring longer than the base tone', tones('bells', 'clear2').every((x) => x[2] === 'sine') && tones('bells', 'drop')[0][1] > t.SOUNDS.drop[0][1]);
+  ok('bubble: glides up for clears, down for drops', tones('bubble', 'clear1')[0][5] > tones('bubble', 'clear1')[0][0] && tones('bubble', 'drop')[0][5] < tones('bubble', 'drop')[0][0]);
+  ok('laser: zaps with a slide', tones('laser', 'drop')[0][2] === 'sawtooth' && tones('laser', 'drop')[0][5] < tones('laser', 'drop')[0][0] && tones('laser', 'clear1')[0][5] > tones('laser', 'clear1')[0][0]);
   ok('packs: every pack can play every sound', t.SOUND_PACKS.every((p) => Object.keys(t.SOUNDS).every((n) => { t.setSetting('soundPack', p); try { t.sfx(n); return t.packTones(n).every((x) => x[0] > 0 && x[1] > 0 && x[4] > 0); } catch (e) { return false; } })));
-  t.setSetting('soundPack', 'nope'); ok('packs: unknown pack ignored', t.getSettings().soundPack === 'arcade');
+  t.setSetting('soundPack', 'arcade'); t.setSetting('soundPack', 'nope'); ok('packs: unknown pack ignored', t.getSettings().soundPack === 'arcade');
   t.setSetting('soundPack', 'piano'); ok('packs: saved', JSON.parse(t.st['tetris-settings']).soundPack === 'piano');
   const u = run({ preset: { 'tetris-settings': '{"soundPack":"evil","colorblind":"yes","swipe":false,"bagView":true,"nextCount":4}' } }).getSettings();
   ok('packs: bad saved values fall back, good ones load', u.soundPack === 'synth' && u.colorblind === false && u.swipe === false && u.bagView === true && u.nextCount === 4);
-  t.openPanel('settings'); ok('settings panel: one button per pack', t.els.packBtns.children.length === 4);
+  t.openPanel('settings'); ok('settings panel: one button per pack', t.els.packBtns.children.length === 7);
 }
 
 // ---------- colorblind ----------

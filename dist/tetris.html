@@ -737,6 +737,15 @@ body.rm #seasonLayer, body.rm .flake { display: none; }
 .rogue button.risky { border-color: #ff9d5c; }
 .kp.turn { box-shadow: 0 0 18px var(--accent, #6cf); border-color: var(--accent, #6cf); }
 .kp:not(.turn) .kpcap { opacity: 0.85; }
+.timeline { display: flex; align-items: flex-end; gap: 2px; height: 90px; overflow-x: auto; padding: 4px 0; }
+.tcol { flex: 0 0 8px; height: 100%; display: flex; align-items: flex-end; padding: 0; border: 0; background: rgba(255,255,255,.05); cursor: pointer; border-radius: 2px; }
+.tcol i { display: block; width: 100%; background: rgba(255,255,255,.55); border-radius: 2px; }
+.tcol.miss i { background: #ffc34d; } .tcol.big i { background: #ff4d5e; } .tcol.big { background: rgba(255,77,94,.18); }
+.tcol:hover i, .tcol:focus-visible i { outline: 2px solid currentColor; }
+.gallery { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 6px 0 10px; }
+.gal { display: flex; flex-direction: column; gap: 4px; align-items: stretch; padding: 6px; border-radius: 10px; cursor: pointer; color: inherit; font-size: 12px; border: 1px solid rgba(255,255,255,.3); background: rgba(255,255,255,.06); }
+.gal:hover, .gal:focus-visible { border-color: var(--accent, #6cf); }
+.swatch { display: flex; height: 16px; border-radius: 6px; overflow: hidden; padding: 2px; gap: 2px; } .swatch i { flex: 1; border-radius: 2px; }
 </style>
 </head>
 <body data-theme="neon">
@@ -850,7 +859,7 @@ body.rm #seasonLayer, body.rm .flake { display: none; }
     <h3>Display</h3>
     <label class="slider"><span>Next pieces shown</span><input id="setNext" type="range" min="1" max="5" step="1"><b id="setNextV"></b></label>
     <div class="mbtns tight"><button id="setBag">Bag viewer: off</button><button id="setCb">Colorblind patterns: off</button><label class="note">Language <select id="setLang" aria-label="Language"></select></label><button id="setSwipe">Swipe controls: on</button><button id="setMotion">Reduce motion: off</button></div>
-    <div class="mbtns tight"><button id="setKeypad">Key pad: on</button><label class="note">Size <input id="setKpSize" type="range" min="60" max="160" value="100" aria-label="Key pad size"></label><button id="setSeason">Seasonal extras: on</button><button id="setKpReset">Reset key pad position</button><button id="setHaptics">Vibrate on touch: on</button><button id="setRumble">Gamepad rumble: on</button></div>
+    <div class="mbtns tight"><button id="setKeypad">Key pad: on</button><label class="note">Size <input id="setKpSize" type="range" min="60" max="160" value="100" aria-label="Key pad size"></label><button id="setSeason">Seasonal extras: on</button><button id="btnPad">Gamepad buttons…</button><button id="setKpReset">Reset key pad position</button><button id="setHaptics">Vibrate on touch: on</button><button id="setRumble">Gamepad rumble: on</button></div>
     <h3>Sound pack</h3>
     <div class="mbtns tight" id="packBtns"></div>
     <h3>Sound</h3>
@@ -933,6 +942,11 @@ body.rm #seasonLayer, body.rm .flake { display: none; }
     <h2>My theme</h2>
     <p class="note">Pick colours and watch the game change. Your theme is saved here, and you can share it as a link.</p>
     <div id="themeGrid" class="colorgrid"></div>
+    <h3>Gallery</h3>
+    <div id="themeGallery" class="gallery"></div>
+    <h3>Use a theme from a friend</h3>
+    <div class="mbtns tight"><input id="themeImportBox" class="linkbox" placeholder="Paste a theme link here" aria-label="Theme link to import"><button id="themeImport">Use it</button></div>
+    <p id="themeImportMsg" class="note"></p>
     <input id="themeLink" class="linkbox hidden" readonly aria-label="Theme link">
     <div class="mbtns tight"><button id="themeShare" class="primary">Share as link</button><button id="themeReset">Reset</button></div>
     <div class="mbtns"><button id="themeClose">Close</button></div>
@@ -953,9 +967,35 @@ body.rm #seasonLayer, body.rm .flake { display: none; }
     <p id="replayEmpty" class="note">No replays yet. Finish a game first.</p>
     <div class="mbtns"><button id="replaysClose" class="primary">Done</button></div>
   </div>
+  <div class="mpanel" id="panel-pad" role="dialog" aria-modal="true" aria-label="Gamepad buttons">
+    <h2>Gamepad buttons</h2>
+    <p class="note">Press “Change”, then press the button you want. Start (pause) and Back (restart) always keep their jobs. The left stick and D-pad can still move the piece.</p>
+    <p id="padStatus" class="note"></p>
+    <div id="padList"></div>
+    <div class="mbtns"><button id="padReset">Reset buttons</button><button id="padClose" class="primary">Back to settings</button></div>
+  </div>
+  <div class="mpanel" id="panel-analysis" role="dialog" aria-modal="true" aria-label="Game analysis">
+    <h2>Game analysis</h2>
+    <p id="anStatus" class="note"></p>
+    <div id="anBody" class="hidden">
+      <div id="anSummary" class="stats-grid"></div>
+      <h3>Your stack <span class="note">one bar per piece · red = costly move · click to watch</span></h3>
+      <div id="anTimeline" class="timeline"></div>
+      <h3>Moves that cost you most</h3>
+      <div id="anWorst"></div>
+      <p id="anWorstEmpty" class="note hidden">Every move was close to what the computer would play.</p>
+      <h3>Finesse</h3>
+      <div id="anFinesse"></div>
+      <p class="note">“Matched” means as good as the computer's best spot by its own scoring. Pieces you held are not rated for finesse. A held key counts as one press.</p>
+    </div>
+    <div class="mbtns"><button id="anClose" class="primary">Back to replays</button></div>
+  </div>
   <div class="mpanel" id="panel-net" role="dialog" aria-modal="true" aria-label="Online 2 players">
     <h2>Online 2 players</h2>
     <p class="note">Plays straight between two browsers, with no game server. One of you hosts and the other joins; you swap two codes in a chat. Both of you need this page open. Works best on a good connection.</p>
+    <div class="mbtns tight"><button id="netTest">Test my connection</button></div>
+    <p id="netTestMsg" class="note"></p>
+    <p id="netRoute" class="note"></p>
     <div class="mbtns tight"><button id="netHost" class="primary">Host a game</button><button id="netJoin">Join a game</button></div>
     <div id="netHostBox" class="hidden">
       <p class="note">1. Send this code to your friend:</p>
@@ -1012,6 +1052,7 @@ body.rm #seasonLayer, body.rm .flake { display: none; }
   <b>REPLAY</b>
   <button id="rpPause">Pause</button>
   <button id="rpSpeed1">1×</button><button id="rpSpeed2">2×</button><button id="rpSpeed4">4×</button>
+  <button id="rpTake">Take over from here</button>
   <button id="rpExit">Exit replay (R)</button>
 </div>
 <div id="achToast"><small>Achievement unlocked</small><b id="achToastName"></b><span id="achToastDesc"></span></div>
@@ -1115,7 +1156,7 @@ const THEMES = ['neon', 'aero', 'gameboy', 'sunset', 'ocean', 'matrix', 'candy',
 const MODE_NAMES = {
   marathon: 'Marathon', sprint: 'Sprint 40', ultra: 'Ultra 2:00', hard: 'Hard', zen: 'Zen',
   survival: 'Survival', puzzle: 'Puzzle', versus: '2 Players', cpu: 'vs Computer', daily: 'Daily', weekly: 'Weekly', trainer: 'Trainer',
-  cheese: 'Cheese race', invisible: 'Invisible', flip: 'Flip', blitz: 'Blitz 3:00', custom: 'Custom', online: 'Online 2P', coop: 'Co-op', rogue: 'Roguelike',
+  cheese: 'Cheese race', invisible: 'Invisible', flip: 'Flip', blitz: 'Blitz 3:00', custom: 'Custom', online: 'Online 2P', coop: 'Co-op', rogue: 'Roguelike', practice: 'Practice',
 };
 const HAS_LB = new Set(['marathon', 'sprint', 'ultra', 'hard', 'survival', 'daily', 'weekly', 'cheese', 'invisible', 'flip', 'blitz', 'coop', 'rogue']);
 // the weekly challenge: the same pieces for everyone all week, plus one twist chosen by the week
@@ -1233,6 +1274,9 @@ const PACK_FNS = {
   chiptune: ([f, d, w, dl, v]) => [[f, d * 0.85, 'square', dl, v * 0.9], [f * 2, d * 0.45, 'square', dl + 0.035, v * 0.35]],   // square wave + a quick octave echo
   piano: ([f, d, w, dl, v]) => [[f, d * 2.4, 'triangle', dl, v * 1.15], [f * 2, d * 1.3, 'sine', dl, v * 0.35], [f * 3, d * 0.7, 'sine', dl, v * 0.15]],   // soft, ringing, with overtones
   arcade: ([f, d, w, dl, v], name) => [[f, d * 1.1, 'sawtooth', dl, v * 0.75, RISING.has(name) ? f * 1.45 : f * 0.45]],   // gritty, with a pitch slide
+  bells: ([f, d, w, dl, v]) => [[f * 1.5, d * 3, 'sine', dl, v * 0.9], [f * 1.5 * 2.76, d * 1.6, 'sine', dl, v * 0.3], [f * 1.5 * 5.4, d * 0.8, 'sine', dl, v * 0.12]],   // a struck bell: odd overtones that ring out
+  bubble: ([f, d, w, dl, v], name) => [[f * 0.8, d * 1.3, 'sine', dl, v * 1.1, f * (RISING.has(name) ? 1.6 : 0.5)]],   // round blips that glide up or down
+  laser: ([f, d, w, dl, v], name) => [[f * 1.4, d * 0.9, 'sawtooth', dl, v * 0.55, f * (RISING.has(name) ? 3 : 0.3)], [f * 0.7, d * 0.5, 'square', dl, v * 0.25]],   // zaps
 };
 function packTones(name) {
   const fn = PACK_FNS[typeof settings !== 'undefined' ? settings.soundPack : 'synth'] || PACK_FNS.synth;
@@ -1749,9 +1793,12 @@ class Game {
     const tr = this.trainer;
     if (!this.hint) return null;
     const at = (cells) => cells.map(([x, y]) => x + ',' + y).sort().join(' ');
+    const mineScore = this.hint.exact ? 0 : aiPlacementScore(this, p.cells, p.x, p.y);
     const good = this.hint.exact
       ? at(p.cells.map(([cx, cy]) => [p.x + cx, p.y + cy])) === at(this.hint.cells)   // a drill with one right answer
-      : aiPlacementScore(this, p.cells, p.x, p.y) >= this.hint.score - 1e-9;
+      : mineScore >= this.hint.score - 1e-9;
+    this.lastPlaced = { kind: p.kind, cells: p.cells, x: p.x, y: p.y };          // for the replay analysis
+    this.lastLoss = good || this.hint.exact ? 0 : this.hint.score - mineScore;
     tr.total++;
     if (good) { tr.matches++; tr.streak++; tr.best = Math.max(tr.best, tr.streak); } else tr.streak = 0;
     if (this.onJudge) this.onJudge(good, tr);
@@ -2288,7 +2335,7 @@ const DEFAULT_KEYS = {
 // keys the game itself uses (pause, restart, mute, help, theme, music, next/previous puzzle) can't be rebound
 const RESERVED_KEYS = new Set(['p', 'r', 'm', 'h', 't', 'u', 'n', 'b', '?', 'Escape', 'Tab', 'Backspace', 'Delete']);
 const SETTING_LIMITS = { das: [50, 400], arr: [5, 120], sds: [5, 120], volume: [0, 100], nextCount: [1, 5], keypadSize: [60, 160] };
-const SOUND_PACKS = ['synth', 'chiptune', 'piano', 'arcade'];
+const SOUND_PACKS = ['synth', 'chiptune', 'piano', 'arcade', 'bells', 'bubble', 'laser'];
 const SETTING_BOOLS = ['music', 'bagView', 'colorblind', 'swipe', 'reduceMotion', 'keypad', 'haptics', 'rumble', 'seasonal'];   // on/off settings
 const SETTING_DEFAULTS = { das: 170, arr: 40, sds: 40, volume: 60, music: true, nextCount: 3, bagView: false, colorblind: false, swipe: true, reduceMotion: false, keypad: true, seasonal: true, keypadSize: 100, haptics: true, rumble: true, soundPack: 'synth' };
 
@@ -2535,7 +2582,11 @@ function onEscape() {
 
 // ---------- gamepad ----------
 // d-pad / left stick move, A or B rotate, X/Y/bumpers hold, up or triggers hard drop, Start pause menu, Back restart.
-const PAD_BUTTONS = { 14: 'left', 15: 'right', 13: 'down', 12: 'drop', 0: 'rotate', 1: 'rotate', 2: 'hold', 3: 'hold', 4: 'hold', 5: 'hold', 6: 'drop', 7: 'drop' };
+// Rebindable in Settings > Gamepad (js/gamepad.js): padMap says which buttons do each action.
+const PAD_DEFAULT_MAP = { left: [14], right: [15], down: [13], drop: [12, 6, 7], rotate: [0, 1], hold: [2, 3, 4, 5] };
+const PAD_BUTTONS = {};   // button index -> action, rebuilt from padMap
+function rebuildPadButtons(map) { Object.keys(PAD_BUTTONS).forEach((k) => delete PAD_BUTTONS[k]); for (const a of Object.keys(map)) for (const b of map[a]) PAD_BUTTONS[b] = a; }
+rebuildPadButtons(PAD_DEFAULT_MAP);
 const padPrev = {};   // pad index -> Set of actions that were down last poll
 
 function padActions(pad) {
@@ -2553,6 +2604,8 @@ function padActions(pad) {
 
 function pollGamepads() {
   const pads = typeof navigator !== 'undefined' && navigator.getGamepads ? Array.from(navigator.getGamepads() || []) : [];
+  if (typeof padWatch === 'function') padWatch(pads);   // the mapping screen listens to every button
+  if (typeof padCapturing === 'function' && padCapturing()) return;   // while choosing a button, the game ignores the pad
   pads.forEach((pad, i) => {
     if (!pad) return;
     const game = i === 0 ? g1 : (i === 1 && mode === 'versus' ? g2 : null);
@@ -2668,7 +2721,7 @@ function bindMenu() {
   [['keyDefault', 'default'], ['keyLeft', 'left'], ['keyRight', 'right']].forEach(([id, p]) => $(id).addEventListener('click', () => { applyKeyPreset(p); renderSettings(); $('bindMsg').textContent = 'Keys set: ' + $(id).textContent; }));
   $('setSwipe').addEventListener('click', () => { setSetting('swipe', !settings.swipe); renderSettings(); });
   SOUND_PACKS.forEach((p) => {
-    const b = el('button', '', { synth: 'Synth', chiptune: 'Chiptune', piano: 'Soft piano', arcade: 'Retro arcade' }[p]);
+    const b = el('button', '', { synth: 'Synth', chiptune: 'Chiptune', piano: 'Soft piano', arcade: 'Retro arcade', bells: 'Bells', bubble: 'Bubbles', laser: 'Lasers' }[p]);
     b.dataset.pack = p;
     b.addEventListener('click', () => { setSetting('soundPack', p); renderSettings(); sfx('clear2'); });
     $('packBtns').appendChild(b);
@@ -2972,7 +3025,7 @@ let replayPos = 0;
 
 function beginRecording(opts) {
   if (replaying) return;       // watching a replay: startMode was called by the replay itself
-  if (mode === 'rogue') { recording = null; return; }   // the boosts you pick happen between steps, so a run cannot be replayed
+  if (mode === 'rogue' || mode === 'practice') { recording = null; return; }   // the boosts you pick happen between steps, so a run cannot be replayed
   recording = {
     mode, s1: runSeeds.s1, s2: runSeeds.s2, ai: aiLevel,
     puzzle: mode === 'puzzle' ? (customPuzzle ? encodePuzzle(customPuzzle) : null) : null,
@@ -3088,11 +3141,12 @@ function renderReplays() {
   list.forEach((r) => {
     const row = el('div', 'rrow');
     row.appendChild(el('span', '', replayTitle(r)));
-    const w = el('button', 'primary', 'Watch'); w.addEventListener('click', () => startReplay(r));
-    const h = el('button', '', 'Highlight'); h.addEventListener('click', () => openHighlight(r));
-    const l = el('button', '', 'Link'); l.addEventListener('click', () => { shareReplay(r, $('replayLinkBox'), l); });
-    const d = el('button', '', 'Delete'); d.addEventListener('click', () => { deleteReplay(r.date); renderReplays(); });
-    row.appendChild(w); row.appendChild(h); row.appendChild(l); row.appendChild(d);
+    const w = el('button', 'primary', tr('Watch')); w.addEventListener('click', () => startReplay(r));
+    const an = el('button', '', tr('Analyse')); an.addEventListener('click', () => openAnalysis(r));
+    const h = el('button', '', tr('Highlight')); h.addEventListener('click', () => openHighlight(r));
+    const l = el('button', '', tr('Link')); l.addEventListener('click', () => { shareReplay(r, $('replayLinkBox'), l); });
+    const d = el('button', '', tr('Delete')); d.addEventListener('click', () => { deleteReplay(r.date); renderReplays(); });
+    row.appendChild(w); row.appendChild(an); row.appendChild(h); row.appendChild(l); row.appendChild(d);
     box.appendChild(row);
   });
 }
@@ -3122,6 +3176,199 @@ function bindReplay() {
   $('hlShare').addEventListener('click', () => { if (hlReplay) shareReplay(hlReplay, $('replayLinkBox'), $('hlShare'), cleanHighlight(highlightRange())); });
   $('hlWatch').addEventListener('click', () => { if (hlReplay) startReplay(Object.assign({}, hlReplay, { highlight: cleanHighlight(highlightRange()) })); });
   $('replaysClose').addEventListener('click', closePanel);
+}
+</script>
+<script>
+// analysis.js: look back at a finished game. It plays the replay again on a hidden board, asks the computer where it
+// would have put each piece, and reports: the moves that cost you most, your stack height over time, and your finesse
+// (how many key presses you used compared with the fewest possible). Also lets you jump to a moment or practise from it.
+// Needs: ai.js, game.js (judge: lastPlaced/lastLoss), replay.js, share.js (cleanHighlight), modes.js.
+const ANALYSIS_MODES = ['marathon', 'ultra', 'hard', 'invisible', 'flip', 'blitz', 'survival', 'sprint', 'cheese', 'daily', 'weekly', 'custom'];
+const ANALYSIS_MAX_STEPS = 60 * 60 * 15;   // 15 minutes of play
+
+// ---------- finesse ----------
+// The fewest key presses to put a piece in its final spot, if gravity is ignored. A tap (left / right / rotate) is one press and
+// so is holding a direction until the wall (DAS). Returns { cost, plan } or null when the spot cannot be reached this way.
+function finesseBest(game, kind, target) {
+  const turn = (cells) => cells.map(([x, y]) => [3 - y, x]);
+  const key = (cells, x) => x + '|' + cells.map((c) => c.join(',')).join(';');
+  const tkey = key(target.cells, target.x);
+  const start = { cells: SHAPES[kind], x: 3, cost: 0, plan: [] };
+  const seen = new Set([key(start.cells, start.x)]);
+  let layer = [start];
+  while (layer.length) {
+    const next = [];
+    for (const s of layer) {
+      if (key(s.cells, s.x) === tkey) return { cost: s.cost, plan: s.plan };
+      const tries = [];
+      if (game.fits(s.cells, s.x - 1, 0)) tries.push([s.cells, s.x - 1, 'L']);
+      if (game.fits(s.cells, s.x + 1, 0)) tries.push([s.cells, s.x + 1, 'R']);
+      let x = s.x; while (game.fits(s.cells, x - 1, 0)) x--; if (x < s.x - 1) tries.push([s.cells, x, 'DAS←']);
+      x = s.x; while (game.fits(s.cells, x + 1, 0)) x++; if (x > s.x + 1) tries.push([s.cells, x, 'DAS→']);
+      const turned = turn(s.cells);
+      for (const dx of [0, -1, 1, -2, 2]) if (game.fits(turned, s.x + dx, 0)) { tries.push([turned, s.x + dx, '⟳']); break; }
+      for (const [cells, nx, label] of tries) {
+        const k = key(cells, nx);
+        if (seen.has(k)) continue;
+        seen.add(k); next.push({ cells, x: nx, cost: s.cost + 1, plan: s.plan.concat(label) });
+      }
+    }
+    layer = next;
+  }
+  return null;
+}
+// How many separate presses did the player make? events = [{ name, step }] for left/right/rotate (a held key repeats quickly: one press).
+function countPresses(events) {
+  let n = 0, prev = null, size = 0;
+  for (const e of events) {
+    if (e.name === 'rotate') { n++; prev = null; continue; }
+    const gap = prev ? e.step - prev.step : 999;
+    const sameRun = prev && prev.name === e.name && (gap <= 4 || (size === 1 && gap <= 14));   // repeats are about 2 steps apart, the first repeat comes after the DAS delay
+    if (sameRun) size++; else { n++; size = 1; }
+    prev = e;
+  }
+  return n;
+}
+
+// ---------- the analysis itself ----------
+const rowsOf = (grid) => grid.map((r) => r.map((c) => (c ? 'X' : '.')).join('')).reverse();   // bottom row first, like puzzles
+const stackHeight = (grid) => { const i = grid.findIndex((r) => r.some(Boolean)); return i < 0 ? 0 : ROWS - i; };
+function analysisGame(r) {
+  const gm = new Game(3, document.createElement('div'));
+  const week = r.mode === 'weekly' ? weekFromSeed(r.s1) || weekKey() : '';
+  const cfg = { hard: { startLevel: HARD_START_LEVEL, hideGhost: true, hideNext: true }, survival: { survival: true }, cheese: { cheese: CHEESE_ROWS },
+    invisible: { fxMode: 'invisible' }, flip: { fxMode: 'flip' }, blitz: { blitz: true }, weekly: week ? weeklyTwist(week).cfg : null,
+    custom: { rules: cleanRules(r.rules) } }[r.mode];
+  gm.configure(Object.assign({ seed: r.s1, trainer: true }, cfg));
+  gm.reset();
+  return gm;
+}
+// Runs `stepsPerSlice` steps at a time. onDone(result) when finished; onProgress(0..1) in between. slice = false runs it all at once (tests).
+function analyseReplay(r, onDone, opts) {
+  opts = opts || {};
+  if (!r || !ANALYSIS_MODES.includes(r.mode)) { onDone(null); return; }
+  const inputs = unpackInputs(r.inputs);
+  const lastStep = inputs.length ? inputs[inputs.length - 1][0] : 0;
+  const known = r.summary && r.summary.steps > 0;   // a saved game knows how long it ran; for a link, play on a little after the last key press
+  const maxStep = Math.min(ANALYSIS_MAX_STEPS, known ? r.summary.steps + 1 : lastStep + 60);
+  const gm = analysisGame(r);
+  const pieces = [];
+  let pos = 0, step = 0, events = [], usedHold = false, lastEnd = 0;
+  gm.onJudge = (good) => {
+    const p = gm.lastPlaced;
+    const before = gm.grid;     // the piece is not on the board yet
+    const fin = !usedHold ? finesseBest(gm, p.kind, p) : null;
+    const actual = countPresses(events);
+    pieces.push({
+      n: pieces.length + 1, step, from: lastEnd, kind: p.kind, good, loss: gm.lastLoss || 0, why: good ? '' : gm.lastWhy || '',
+      height: stackHeight(before), rows: rowsOf(before), queue: gm.queue.slice(0, 5),
+      finesse: fin ? { best: fin.cost, actual, plan: fin.plan, perfect: actual <= fin.cost } : null,
+    });
+    events = []; usedHold = false; lastEnd = step;
+  };
+  const prevQuiet = sfxQuiet; sfxQuiet = true;
+  const slice = opts.slice === false ? Infinity : 2500;
+  const run = () => {
+    sfxQuiet = true;
+    for (let n = 0; n < slice && step < maxStep && !gm.over; n++, step++) {
+      while (pos < inputs.length && inputs[pos][0] <= step) {
+        const name = REPLAY_ACTIONS[inputs[pos++][2]];
+        const did = gm.act(name);
+        if (did && (name === 'left' || name === 'right' || name === 'rotate')) events.push({ name, step });
+        if (did && name === 'hold') { usedHold = true; events = []; }
+      }
+      gm.update(STEP_MS);
+    }
+    sfxQuiet = prevQuiet;
+    const done = gm.over || step >= maxStep;
+    if (!done) { if (opts.onProgress) opts.onProgress(step / maxStep); setTimeout(run, 0); return; }
+    onDone(summariseAnalysis(r, pieces, gm, step));
+  };
+  run();
+}
+function summariseAnalysis(r, pieces, gm, steps) {
+  const n = pieces.length;
+  const losses = pieces.filter((p) => p.loss > 0).map((p) => p.loss).sort((a, b) => a - b);
+  const cut = losses.length ? losses[Math.floor(losses.length * 0.8)] : Infinity;   // the worst fifth of your misses
+  pieces.forEach((p) => { p.big = p.loss > 0 && p.loss >= cut; });
+  const fin = pieces.filter((p) => p.finesse);
+  const secs = Math.max(1, gm.time / 1000);
+  return {
+    mode: r.mode, pieces, score: gm.score, lines: gm.lines, seconds: secs, pps: n / secs,
+    matched: pieces.filter((p) => p.good).length, accuracy: n ? Math.round((100 * pieces.filter((p) => p.good).length) / n) : 0,
+    worst: pieces.filter((p) => p.big).sort((a, b) => b.loss - a.loss).slice(0, 5),
+    finesse: { rated: fin.length, perfect: fin.filter((p) => p.finesse.perfect).length, extra: fin.reduce((a, p) => a + Math.max(0, p.finesse.actual - p.finesse.best), 0),
+      worst: fin.filter((p) => !p.finesse.perfect).sort((a, b) => (b.finesse.actual - b.finesse.best) - (a.finesse.actual - a.finesse.best)).slice(0, 3) },
+    steps,
+  };
+}
+
+// ---------- practise from a moment ----------
+function practiceOptions(snap) {   // snap: { rows (bottom first), kind, queue }
+  return { startRows: snap.rows.slice(0, ROWS - 2), firstPieces: [snap.kind].concat(snap.queue) };
+}
+function practiceFrom(snap) {
+  hidePanel(); paused = false; appEl.classList.remove('paused');
+  if (replaying) { replaying = false; replayData = null; replaySpeed = 1; }
+  startMode('practice', { practice: practiceOptions(snap) });
+}
+function takeOverNow() {   // from the replay bar: continue the board that is on the screen
+  if (!replaying || !g1.piece) return false;
+  practiceFrom({ rows: rowsOf(g1.grid), kind: g1.piece.kind, queue: g1.queue.slice(0, 5) });
+  return true;
+}
+function watchMoment(r, p) {
+  const hl = cleanHighlight({ from: Math.max(0, p.step - 150), stop: p.step + 240 });
+  hidePanel(); startReplay(Object.assign({}, r, { highlight: hl }));
+}
+
+// ---------- the panel ----------
+let analysisFor = null, analysisResult = null;
+function openAnalysis(r) {
+  analysisFor = r; analysisResult = null;
+  openPanel('analysis');
+  $('anBody').classList.add('hidden');
+  $('anStatus').textContent = ANALYSIS_MODES.includes(r.mode) ? 'Replaying the game and asking the computer about every piece…' : 'Analysis works for single-player games, not ' + MODE_NAMES[r.mode] + '.';
+  if (!ANALYSIS_MODES.includes(r.mode)) return;
+  analyseReplay(r, (res) => { analysisResult = res; renderAnalysis(); }, { onProgress: (f) => { $('anStatus').textContent = 'Analysing… ' + Math.round(f * 100) + '%'; } });
+}
+function renderAnalysis() {
+  const a = analysisResult;
+  if (!a || !a.pieces.length) { $('anStatus').textContent = 'Nothing to analyse: that game has no pieces placed.'; return; }
+  $('anStatus').textContent = '';
+  $('anBody').classList.remove('hidden');
+  const sum = $('anSummary'); while (sum.firstChild) sum.removeChild(sum.firstChild);
+  [['Pieces', a.pieces.length], ['Pieces / sec', a.pps.toFixed(2)], ['Matched the computer', a.accuracy + '%'], ['Perfect finesse', a.finesse.rated ? Math.round((100 * a.finesse.perfect) / a.finesse.rated) + '%' : '–']]
+    .forEach(([k, v]) => { const c = el('div', 'stat'); c.appendChild(el('b', '', String(v))); c.appendChild(el('span', '', k)); sum.appendChild(c); });
+  const tl = $('anTimeline'); while (tl.firstChild) tl.removeChild(tl.firstChild);
+  a.pieces.forEach((p) => {
+    const col = el('button', 'tcol' + (p.big ? ' big' : p.loss > 0 ? ' miss' : ''));
+    col.title = 'Piece ' + p.n + ' (' + p.kind + ')' + (p.big ? ' · a costly move' : p.good ? ' · matched the computer' : '');
+    col.setAttribute('aria-label', col.title);
+    const bar = el('i'); bar.style.height = Math.max(4, Math.round((100 * p.height) / ROWS)) + '%'; col.appendChild(bar);
+    col.addEventListener('click', () => watchMoment(analysisFor, p));
+    tl.appendChild(col);
+  });
+  const worst = $('anWorst'); while (worst.firstChild) worst.removeChild(worst.firstChild);
+  $('anWorstEmpty').classList.toggle('hidden', a.worst.length > 0);
+  a.worst.forEach((p) => {
+    const row = el('div', 'rrow');
+    row.appendChild(el('span', '', 'Piece ' + p.n + ' (' + p.kind + ', at ' + fmtTime(p.step * STEP_MS) + '): ' + (p.why || 'the computer found a flatter spot.')));
+    const w = el('button', '', tr('Watch')); w.addEventListener('click', () => watchMoment(analysisFor, p));
+    const t = el('button', 'primary', 'Try it'); t.addEventListener('click', () => practiceFrom({ rows: p.rows, kind: p.kind, queue: p.queue }));
+    row.appendChild(w); row.appendChild(t); worst.appendChild(row);
+  });
+  const fin = $('anFinesse'); while (fin.firstChild) fin.removeChild(fin.firstChild);
+  if (!a.finesse.rated) fin.appendChild(el('p', 'note', 'No pieces could be rated for finesse.'));
+  else {
+    fin.appendChild(el('p', 'note', a.finesse.perfect + ' of ' + a.finesse.rated + ' pieces used the fewest possible presses; ' + a.finesse.extra + ' extra press' + (a.finesse.extra === 1 ? '' : 'es') + ' in total.'));
+    a.finesse.worst.forEach((p) => fin.appendChild(el('p', 'note', 'Piece ' + p.n + ' (' + p.kind + '): you used ' + p.finesse.actual + ', the shortest way is ' + p.finesse.best + ': ' + p.finesse.plan.join(' ') + '.')));
+  }
+}
+PANEL_HOOKS.analysis = () => {};
+function bindAnalysis() {
+  $('anClose').addEventListener('click', () => { openPanel('replays'); });
+  $('rpTake').addEventListener('click', () => { takeOverNow(); });
 }
 </script>
 <script>
@@ -3495,6 +3742,7 @@ function netAttach(ch, role) {
   ch.onmessage = (e) => netOnMessage(e && typeof e === 'object' && 'data' in e ? e.data : e);
   ch.onclose = () => { if (net && net.ch === ch) netLost(); };
   netSay(role === 'host' ? 'Connected! Starting…' : 'Connected! Waiting for the host to start…');
+  setTimeout(netShowRoute, 1500);
   if (role === 'host') netStartGame();
 }
 
@@ -3563,6 +3811,52 @@ async function netJoin(offerText) {   // returns the reply code to send back
   await waitIce(pc);
   return packDesc(pc.localDescription);
 }
+// ----- connection checks (to see whether two different networks will work) -----
+// What kinds of addresses did the browser find? host = your own network, srflx = your public address (a STUN server answered), relay = a TURN server answered.
+function describeProbe(types) {
+  const t = types || {}, host = t.host | 0, srflx = t.srflx | 0, relay = t.relay | 0;
+  if (!host && !srflx && !relay) return { level: 'bad', text: 'No connection details found at all. WebRTC may be blocked in this browser (or by an extension).' };
+  if (relay) return { level: 'good', text: 'Your relay (TURN) server answered. Online 2P should work between different networks, even strict ones.' };
+  if (srflx) return { level: 'ok', text: 'Your public address was found, so Online 2P should work between most home networks. If it fails, add a TURN relay under Advanced.' };
+  return { level: 'warn', text: 'Only your local address was found. Playing with someone on another network will probably fail; the same Wi-Fi works. Add a TURN relay under Advanced, or try another network.' };
+}
+async function netProbe(timeoutMs) {   // -> { host, srflx, relay } counts
+  const out = { host: 0, srflx: 0, relay: 0 };
+  if (typeof RTCPeerConnection === 'undefined') return out;
+  const pc = new RTCPeerConnection(rtcConfig());
+  pc.createDataChannel('probe');
+  pc.addEventListener('icecandidate', (e) => { const c = e.candidate; if (c && c.type && c.type in out) out[c.type]++; });
+  try {
+    await pc.setLocalDescription(await pc.createOffer());
+    await new Promise((done) => {
+      const t = setTimeout(done, timeoutMs || 6000);
+      pc.addEventListener('icegatheringstatechange', () => { if (pc.iceGatheringState === 'complete') { clearTimeout(t); done(); } });
+      if (pc.iceGatheringState === 'complete') { clearTimeout(t); done(); }
+    });
+  } catch (e) { /* report what we have */ }
+  try { pc.close(); } catch (e) { /* ignore */ }
+  return out;
+}
+// After connecting: is it direct, or going through a relay? stats = the RTCStatsReport (a Map)
+function routeOf(stats) {
+  if (!stats || typeof stats.forEach !== 'function') return 'unknown';
+  let pair = null; const cands = {};
+  stats.forEach((s) => { if (s.type === 'candidate-pair' && (s.nominated || s.selected) && s.state === 'succeeded') pair = s; if (s.type === 'local-candidate' || s.type === 'remote-candidate') cands[s.id] = s; });
+  if (!pair) return 'unknown';
+  const a = cands[pair.localCandidateId], b = cands[pair.remoteCandidateId];
+  if ((a && a.candidateType === 'relay') || (b && b.candidateType === 'relay')) return 'relay';
+  if ((a && a.candidateType === 'host') && (b && b.candidateType === 'host')) return 'same-network';
+  return 'direct';
+}
+async function netShowRoute() {
+  if (!rtc || !rtc.pc || !rtc.pc.getStats) return '';
+  try {
+    const r = routeOf(await rtc.pc.getStats());
+    const label = { relay: 'through your relay server', 'same-network': 'on the same network', direct: 'directly between your networks' }[r];
+    if (label && $('netRoute')) $('netRoute').textContent = 'Connection: ' + label + '.';
+    return r;
+  } catch (e) { return 'unknown'; }
+}
 function bindNet() {
   const show = (id, on) => $(id).classList.toggle('hidden', !on);
   const fail = (e) => netSay(e && e.message ? e.message : 'Something went wrong.', true);
@@ -3577,6 +3871,11 @@ function bindNet() {
     try { netSay('Making your reply…'); $('netAnswer').value = await netJoin($('netOfferIn').value); netSay('Send this reply back to the host. The game starts by itself.'); } catch (e) { fail(e); }
   });
   [['netCopyOffer', 'netOffer'], ['netCopyAnswer', 'netAnswer']].forEach(([b, t]) => $(b).addEventListener('click', () => copyText($(t).value, null).then((ok) => netSay(ok ? 'Copied ✓' : 'Select the code and copy it by hand.'))));
+  $('netTest').addEventListener('click', async () => {
+    $('netTestMsg').textContent = 'Checking… (a few seconds)'; $('netTestMsg').classList.remove('bad');
+    const d = describeProbe(await netProbe());
+    $('netTestMsg').textContent = d.text; $('netTestMsg').classList.toggle('bad', d.level === 'bad' || d.level === 'warn');
+  });
   $('netClose').addEventListener('click', closePanel);
   $('iceSave').addEventListener('click', () => {
     const ice = cleanIce({ url: $('iceUrl').value, user: $('iceUser').value, cred: $('iceCred').value });
@@ -3828,6 +4127,8 @@ const LANGS = {
     'How to play': 'Cómo jugar', 'How to play (H)': 'Cómo jugar (H)', 'HOW TO PLAY': 'CÓMO JUGAR', 'Start playing': 'Empezar a jugar', 'Share result': 'Compartir resultado', 'Share replay link': 'Compartir repetición',
     'Save replay': 'Guardar repetición', 'Play': 'Jugar', 'Exit replay (R)': 'Salir de la repetición (R)', 'Custom rules': 'Reglas personalizadas', 'Puzzle maker': 'Creador de puzles', 'High contrast': 'Alto contraste',
     '2P options': 'Opciones 2J', '2 Player options': 'Opciones de 2 jugadores', 'Online 2 players': '2 jugadores en línea', 'Host a game': 'Crear partida', 'Join a game': 'Unirse a partida', 'Language': 'Idioma',
+    'Co-op': 'Cooperativo', 'Roguelike': 'Roguelike', 'Analyse': 'Analizar', 'Highlight': 'Momento destacado', 'Game analysis': 'Análisis de partida', 'Gamepad buttons': 'Botones del mando', 'Gallery': 'Galería', 'Festive': 'Festivo', 'Spooky': 'Tenebroso', 'Streak': 'Racha', 'Take over from here': 'Tomar el control desde aquí', 'Back to replays': 'Volver a repeticiones', 'Reset buttons': 'Restablecer botones',
+    'Watch': 'Ver', 'Delete': 'Borrar', 'Link': 'Enlace',
   } },
   fr: { name: 'Français', t: {
     'Marathon': 'Marathon', 'Hard': 'Difficile', 'Survival': 'Survie', 'Daily': 'Quotidien', 'Weekly': 'Hebdo', 'Cheese race': 'Course au fromage', 'Invisible': 'Invisible', 'Flip': 'Retournement',
@@ -3839,6 +4140,8 @@ const LANGS = {
     'Share replay link': 'Partager la rediffusion', 'Save replay': 'Garder la rediffusion', 'Play': 'Jouer', 'Exit replay (R)': 'Quitter la rediffusion (R)', 'Custom rules': 'Règles perso',
     'Puzzle maker': 'Créateur de casse-têtes', 'High contrast': 'Contraste élevé', '2P options': 'Options 2J', '2 Player options': 'Options 2 joueurs', 'Online 2 players': '2 joueurs en ligne',
     'Host a game': 'Créer une partie', 'Join a game': 'Rejoindre', 'Language': 'Langue',
+    'Co-op': 'Coopération', 'Roguelike': 'Roguelike', 'Analyse': 'Analyser', 'Highlight': 'Temps fort', 'Game analysis': 'Analyse de la partie', 'Gamepad buttons': 'Boutons de la manette', 'Gallery': 'Galerie', 'Festive': 'Festif', 'Spooky': 'Effrayant', 'Streak': 'Série', 'Take over from here': 'Reprendre d’ici', 'Back to replays': 'Retour aux rediffusions', 'Reset buttons': 'Réinitialiser les boutons',
+    'Watch': 'Regarder', 'Delete': 'Supprimer', 'Link': 'Lien',
   } },
   de: { name: 'Deutsch', t: {
     'Marathon': 'Marathon', 'Hard': 'Schwer', 'Survival': 'Überleben', 'Daily': 'Täglich', 'Weekly': 'Wöchentlich', 'Cheese race': 'Käse-Rennen', 'Invisible': 'Unsichtbar', 'Flip': 'Kopfüber',
@@ -3850,6 +4153,50 @@ const LANGS = {
     'Share replay link': 'Wiederholung teilen', 'Save replay': 'Wiederholung speichern', 'Play': 'Weiter', 'Exit replay (R)': 'Wiederholung beenden (R)', 'Custom rules': 'Eigene Regeln',
     'Puzzle maker': 'Rätsel-Editor', 'High contrast': 'Hoher Kontrast', '2P options': '2S-Optionen', '2 Player options': '2-Spieler-Optionen', 'Online 2 players': '2 Spieler online',
     'Host a game': 'Spiel hosten', 'Join a game': 'Beitreten', 'Language': 'Sprache',
+    'Co-op': 'Koop', 'Roguelike': 'Roguelike', 'Analyse': 'Analysieren', 'Highlight': 'Highlight', 'Game analysis': 'Spielanalyse', 'Gamepad buttons': 'Gamepad-Tasten', 'Gallery': 'Galerie', 'Festive': 'Festlich', 'Spooky': 'Gruselig', 'Streak': 'Serie', 'Take over from here': 'Ab hier übernehmen', 'Back to replays': 'Zurück zu den Wiederholungen', 'Reset buttons': 'Tasten zurücksetzen',
+    'Watch': 'Ansehen', 'Delete': 'Löschen', 'Link': 'Link',
+  } },
+  it: { name: 'Italiano', t: {
+    'Marathon': 'Maratona', 'Hard': 'Difficile', 'Survival': 'Sopravvivenza', 'Daily': 'Giornaliera',
+    'Weekly': 'Settimanale', 'Cheese race': 'Corsa al formaggio', 'Invisible': 'Invisibile', 'Flip': 'Capovolgi',
+    'Zen': 'Zen', 'Puzzle': 'Rompicapo', 'Trainer': 'Allenatore', '2 Players': '2 giocatori',
+    'vs Computer': 'contro il computer', 'Custom': 'Personalizzata', 'Settings': 'Impostazioni', 'Stats': 'Statistiche',
+    'Replays': 'Replay', 'Campaign': 'Campagna', 'Tournaments': 'Tornei', 'Backup': 'Backup',
+    'My theme': 'Il mio tema', 'Pause': 'Pausa', 'Paused': 'In pausa', 'Resume': 'Riprendi',
+    'Restart': 'Ricomincia', 'Play again (R)': 'Gioca ancora (R)', 'Close': 'Chiudi', 'Done': 'Fatto',
+    'Save': 'Salva', 'Reset': 'Ripristina', 'Reset to defaults': 'Valori predefiniti', 'Export': 'Esporta',
+    'Import': 'Importa', 'Easy': 'Facile', 'Medium': 'Medio', 'Modern': 'Moderno',
+    'Classic': 'Classico', 'Online 2P': '2 online', 'Online scores': 'Punteggi online', 'Race my best': 'Sfida il mio record',
+    'How to play': 'Come si gioca', 'How to play (H)': 'Come si gioca (H)', 'HOW TO PLAY': 'COME SI GIOCA', 'Start playing': 'Inizia a giocare',
+    'Share result': 'Condividi il risultato', 'Share replay link': 'Condividi il replay', 'Save replay': 'Salva il replay', 'Play': 'Riprendi',
+    'Exit replay (R)': 'Esci dal replay (R)', 'Custom rules': 'Regole personalizzate', 'Puzzle maker': 'Creatore di rompicapi', 'High contrast': 'Alto contrasto',
+    '2P options': 'Opzioni 2G', '2 Player options': 'Opzioni per 2 giocatori', 'Online 2 players': '2 giocatori online', 'Host a game': 'Crea una partita',
+    'Join a game': 'Unisciti', 'Language': 'Lingua', 'Co-op': 'Cooperativa', 'Roguelike': 'Roguelike',
+    'Analyse': 'Analizza', 'Highlight': 'Momento clou', 'Game analysis': 'Analisi della partita', 'Gamepad buttons': 'Tasti del gamepad',
+    'Gallery': 'Galleria', 'Festive': 'Festivo', 'Spooky': 'Spettrale', 'Streak': 'Serie',
+    'Take over from here': 'Prendi il controllo da qui', 'Back to replays': 'Torna ai replay', 'Reset buttons': 'Ripristina i tasti',
+    'Watch': 'Guarda', 'Delete': 'Elimina', 'Link': 'Link',
+  } },
+  pt: { name: 'Português', t: {
+    'Marathon': 'Maratona', 'Hard': 'Difícil', 'Survival': 'Sobrevivência', 'Daily': 'Diário',
+    'Weekly': 'Semanal', 'Cheese race': 'Corrida do queijo', 'Invisible': 'Invisível', 'Flip': 'Virado',
+    'Zen': 'Zen', 'Puzzle': 'Quebra-cabeça', 'Trainer': 'Treinador', '2 Players': '2 jogadores',
+    'vs Computer': 'contra o computador', 'Custom': 'Personalizado', 'Settings': 'Definições', 'Stats': 'Estatísticas',
+    'Replays': 'Repetições', 'Campaign': 'Campanha', 'Tournaments': 'Torneios', 'Backup': 'Cópia de segurança',
+    'My theme': 'O meu tema', 'Pause': 'Pausa', 'Paused': 'Em pausa', 'Resume': 'Continuar',
+    'Restart': 'Reiniciar', 'Play again (R)': 'Jogar de novo (R)', 'Close': 'Fechar', 'Done': 'Concluído',
+    'Save': 'Guardar', 'Reset': 'Repor', 'Reset to defaults': 'Repor predefinições', 'Export': 'Exportar',
+    'Import': 'Importar', 'Easy': 'Fácil', 'Medium': 'Médio', 'Modern': 'Moderno',
+    'Classic': 'Clássico', 'Online 2P': '2 online', 'Online scores': 'Pontuações online', 'Race my best': 'Competir com o meu recorde',
+    'How to play': 'Como jogar', 'How to play (H)': 'Como jogar (H)', 'HOW TO PLAY': 'COMO JOGAR', 'Start playing': 'Começar a jogar',
+    'Share result': 'Partilhar resultado', 'Share replay link': 'Partilhar repetição', 'Save replay': 'Guardar repetição', 'Play': 'Continuar',
+    'Exit replay (R)': 'Sair da repetição (R)', 'Custom rules': 'Regras personalizadas', 'Puzzle maker': 'Criador de puzzles', 'High contrast': 'Alto contraste',
+    '2P options': 'Opções 2J', '2 Player options': 'Opções de 2 jogadores', 'Online 2 players': '2 jogadores online', 'Host a game': 'Criar jogo',
+    'Join a game': 'Entrar num jogo', 'Language': 'Idioma', 'Co-op': 'Cooperativo', 'Roguelike': 'Roguelike',
+    'Analyse': 'Analisar', 'Highlight': 'Momento de destaque', 'Game analysis': 'Análise do jogo', 'Gamepad buttons': 'Botões do comando',
+    'Gallery': 'Galeria', 'Festive': 'Festivo', 'Spooky': 'Assustador', 'Streak': 'Sequência',
+    'Take over from here': 'Assumir o controlo daqui', 'Back to replays': 'Voltar às repetições', 'Reset buttons': 'Repor botões',
+    'Watch': 'Ver', 'Delete': 'Eliminar', 'Link': 'Ligação',
   } },
 };
 function cleanLang(l) { return typeof l === 'string' && Object.prototype.hasOwnProperty.call(LANGS, l) ? l : 'en'; }
@@ -3867,6 +4214,11 @@ function translatePage(root, lang) {
   };
   walk(root);
   return n;
+}
+// Text that the game builds while running (not in index.html). Use tr('English phrase'); it returns the phrase in your language when known.
+function tr(s) {
+  const t = LANGS[currentLang()].t;
+  return t && Object.prototype.hasOwnProperty.call(t, s) ? t[s] : s;
 }
 function bindLang() {
   const sel = $('setLang');
@@ -3917,6 +4269,69 @@ function seasonalDefaultTheme(saved, d) {   // the theme to start with: yours if
 function bindSeason() {
   $('setSeason').addEventListener('click', () => { setSetting('seasonal', !settings.seasonal); renderSettings(); applySeason(); });
   applySeason();
+}
+</script>
+<script>
+// gamepad.js: the gamepad mapping screen: see which buttons you press, and choose a button for each action.
+// Saved in the browser. Needs: input.js (PAD_BUTTONS, rebuildPadButtons, PAD_DEFAULT_MAP), menu.js (PANEL_HOOKS).
+const PADMAP_KEY = 'tetris-padmap';
+const PAD_ACTIONS = [['left', 'Move left'], ['right', 'Move right'], ['rotate', 'Rotate'], ['down', 'Soft drop'], ['drop', 'Hard drop'], ['hold', 'Hold']];
+function cleanPadMap(o) {
+  const out = {};
+  for (const [a] of PAD_ACTIONS) {
+    const list = o && Array.isArray(o[a]) ? o[a].filter((n) => Number.isInteger(n) && n >= 0 && n < 32) : null;
+    out[a] = list && list.length ? Array.from(new Set(list)).slice(0, 6) : PAD_DEFAULT_MAP[a].slice();
+  }
+  // a button can do only one thing: keep the first action that claims it
+  const used = new Set();
+  for (const [a] of PAD_ACTIONS) { out[a] = out[a].filter((b) => !used.has(b)); out[a].forEach((b) => used.add(b)); if (!out[a].length) out[a] = [];}
+  return out;
+}
+let padMap = (() => { try { return cleanPadMap(JSON.parse(store.get(PADMAP_KEY) || '{}')); } catch (e) { return cleanPadMap(null); } })();
+rebuildPadButtons(padMap);
+let padCapture = null;          // the action waiting for a button, or null
+let padLive = new Set();        // buttons down right now (for the live view)
+let padSkip = false;            // true for the frame in which a button was just chosen (that press must not also move a piece)
+const padCapturing = () => padCapture !== null || padSkip;
+function setPadButton(action, button) {   // this button now does only this action
+  if (!padMap[action] || !Number.isInteger(button) || button < 0 || button > 31) return false;
+  for (const [a] of PAD_ACTIONS) padMap[a] = padMap[a].filter((b) => b !== button);
+  padMap[action] = [button];
+  store.set(PADMAP_KEY, JSON.stringify(padMap));
+  rebuildPadButtons(padMap);
+  return true;
+}
+function resetPadMap() { padMap = cleanPadMap(null); store.set(PADMAP_KEY, JSON.stringify(padMap)); rebuildPadButtons(padMap); renderPad(); }
+function padWatch(pads) {   // called every frame with the connected pads
+  const down = new Set(); let connected = 0; padSkip = false;
+  pads.forEach((p) => { if (!p) return; connected++; p.buttons.forEach((b, i) => { if (b && b.pressed) down.add(i); }); });
+  const fresh = [...down].filter((b) => !padLive.has(b));
+  padLive = down;
+  if (padCapture && fresh.length && fresh[0] !== 8 && fresh[0] !== 9) {   // Back and Start keep their jobs
+    const a = padCapture; padCapture = null; padSkip = true;
+    setPadButton(a, fresh[0]); if (menuPanel === 'pad') renderPad();
+  }
+  if (menuPanel === 'pad' && menuOpen) { padStatus(connected); }
+}
+const padName = (b) => ({ 0: 'A / ✕', 1: 'B / ○', 2: 'X / □', 3: 'Y / △', 4: 'LB', 5: 'RB', 6: 'LT', 7: 'RT', 8: 'Back', 9: 'Start', 12: 'D-pad up', 13: 'D-pad down', 14: 'D-pad left', 15: 'D-pad right' }[b] || 'button ' + b);
+function padStatus(connected) {
+  $('padStatus').textContent = connected ? connected + ' gamepad' + (connected > 1 ? 's' : '') + ' connected. Pressing now: ' + ([...padLive].map(padName).join(', ') || 'nothing') : 'No gamepad found. Connect one and press any button.';
+}
+function renderPad() {
+  const box = $('padList'); while (box.firstChild) box.removeChild(box.firstChild);
+  PAD_ACTIONS.forEach(([a, label]) => {
+    const row = el('div', 'rrow');
+    row.appendChild(el('span', '', label + ': ' + (padMap[a].map(padName).join(', ') || 'none')));
+    const b = el('button', padCapture === a ? 'primary' : '', padCapture === a ? 'Press a button…' : 'Change');
+    b.addEventListener('click', () => { padCapture = padCapture === a ? null : a; renderPad(); });
+    row.appendChild(b); box.appendChild(row);
+  });
+}
+PANEL_HOOKS.pad = () => { padCapture = null; renderPad(); padStatus(0); };
+function bindPad() {
+  $('btnPad').addEventListener('click', () => openPanel('pad'));
+  $('padReset').addEventListener('click', resetPadMap);
+  $('padClose').addEventListener('click', () => { padCapture = null; openPanel('settings'); });
 }
 </script>
 <script>
@@ -4136,6 +4551,35 @@ function loadThemeFromHash() {
   useMyTheme(t);
   return true;
 }
+// A gallery of ready-made themes. Each is just ten colours, so it can also be shared as a link like your own.
+const THEME_GALLERY = [
+  { name: 'Sakura', c: { bg: '#2b1030', text: '#ffe6f2', accent: '#ff8fc8', I: '#8fe9ff', O: '#fff0a6', T: '#d3a0ff', S: '#9bf0b8', Z: '#ff7fa3', J: '#8fa8ff', L: '#ffb98a' } },
+  { name: 'Midnight', c: { bg: '#050816', text: '#c9d4ff', accent: '#5b7cff', I: '#4de1ff', O: '#ffd84d', T: '#9b6bff', S: '#43e08f', Z: '#ff4d6a', J: '#4d6bff', L: '#ff9a4d' } },
+  { name: 'Forest', c: { bg: '#0d2418', text: '#e3f5dc', accent: '#6fd36f', I: '#8af0d8', O: '#ecd36a', T: '#c08cf0', S: '#5fdc6a', Z: '#e8685a', J: '#6aa6ef', L: '#e8a24a' } },
+  { name: 'Lava', c: { bg: '#240800', text: '#ffe4cc', accent: '#ff5a1f', I: '#ffd23f', O: '#ffe9a0', T: '#ff8a5c', S: '#ffb347', Z: '#ff2e2e', J: '#e85d04', L: '#ff9f1c' } },
+  { name: 'Mint', c: { bg: '#e8f7f1', text: '#15423a', accent: '#2bb597', I: '#2bb5d9', O: '#f2c14e', T: '#9a6fd6', S: '#3fbf7a', Z: '#e5566b', J: '#4f7fe0', L: '#ee8a3c' } },
+  { name: 'Grape', c: { bg: '#1c0a33', text: '#eadcff', accent: '#a259ff', I: '#6fe3ff', O: '#ffe36a', T: '#c58bff', S: '#79f0a4', Z: '#ff6b9a', J: '#7b8cff', L: '#ffa76b' } },
+  { name: 'Monochrome', c: { bg: '#111111', text: '#eeeeee', accent: '#ffffff', I: '#ffffff', O: '#d0d0d0', T: '#b0b0b0', S: '#909090', Z: '#707070', J: '#505050', L: '#e0e0e0' } },
+  { name: 'Sunrise', c: { bg: '#3a1230', text: '#fff0e0', accent: '#ffb347', I: '#ffe08a', O: '#fff3b0', T: '#ff9ecb', S: '#ffc46b', Z: '#ff6b6b', J: '#c77dff', L: '#ff8c42' } },
+];
+function importThemeText(text) {   // a whole link, just the #theme=... part, or the 10 colours: -> applies it, or returns false
+  const m = typeof text === 'string' ? /#theme=[0-9a-fA-F-]+/.exec(text.slice(0, 500)) : null;
+  const t = m ? parseThemeHash(m[0]) : null;
+  if (!t) return false;
+  useMyTheme(t);
+  return true;
+}
+function renderGallery() {
+  const box = $('themeGallery'); while (box.firstChild) box.removeChild(box.firstChild);
+  THEME_GALLERY.forEach((g) => {
+    const b = el('button', 'gal'); b.title = g.name; b.setAttribute('aria-label', 'Use theme ' + g.name);
+    const sw = el('span', 'swatch'); sw.style.background = g.c.bg;
+    ['I', 'O', 'T', 'S', 'Z', 'J', 'L'].forEach((k) => { const i = el('i'); i.style.background = g.c[k]; sw.appendChild(i); });
+    b.appendChild(sw); b.appendChild(el('span', '', g.name));
+    b.addEventListener('click', () => { useMyTheme(g.c); renderThemeMaker(); });
+    box.appendChild(b);
+  });
+}
 function renderThemeMaker() {
   MYTHEME_FIELDS.forEach((k) => { $('th-' + k).value = myTheme[k]; });
 }
@@ -4151,6 +4595,8 @@ function bindTheme() {
     row.appendChild(inp); grid.appendChild(row);
   });
   $('btnTheme').addEventListener('click', (e) => { openPanel('theme'); e.currentTarget.blur(); });
+  renderGallery();
+  $('themeImport').addEventListener('click', () => { $('themeImportMsg').textContent = importThemeText($('themeImportBox').value) ? 'Theme applied ✓' : 'That is not a theme link.'; renderThemeMaker(); });
   $('themeReset').addEventListener('click', () => { useMyTheme(MYTHEME_DEFAULT); renderThemeMaker(); });
   $('themeShare').addEventListener('click', () => { store.set(MYTHEME_KEY, JSON.stringify(myTheme)); copyText(themeLink(), $('themeLink')).then((ok) => { $('themeShare').textContent = ok ? 'Link copied ✓' : 'Copy the link below'; }); });
   $('themeClose').addEventListener('click', closePanel);
@@ -4580,7 +5026,7 @@ function startMode(m, opts) {
   coopShown = 0;
   runWeek = m === 'weekly' ? (opts.s1 != null ? weekFromSeed(opts.s1) : ghost ? weekFromSeed(ghost.s1) : weekKey()) || weekKey() : '';
   runSeeds = { s1: ghost ? ghost.s1 : opts.s1 != null ? opts.s1 : m === 'daily' ? seedFromText(todayKey()) : m === 'weekly' ? seedFromText('week-' + runWeek) : newSeed(), s2: opts.s2 != null ? opts.s2 : newSeed() };
-  g1.tag.textContent = m === 'coop' ? 'CO-OP' : m === 'rogue' ? 'RUN' : m === 'versus' ? 'PLAYER 1 · WASD' : m === 'cpu' ? 'YOU · WASD or ARROWS' : m === 'online' ? (netIsGuest() ? 'OPPONENT (HOST)' : 'YOU (HOST)') : ghost ? 'YOU'
+  g1.tag.textContent = m === 'practice' ? 'PRACTICE · FROM A MOMENT' : m === 'coop' ? 'CO-OP' : m === 'rogue' ? 'RUN' : m === 'versus' ? 'PLAYER 1 · WASD' : m === 'cpu' ? 'YOU · WASD or ARROWS' : m === 'online' ? (netIsGuest() ? 'OPPONENT (HOST)' : 'YOU (HOST)') : ghost ? 'YOU'
     : m === 'puzzle' ? (customPuzzle ? 'CUSTOM PUZZLE' : (packId === 'classic' ? 'PUZZLE' : packById(packId).name.toUpperCase()) + ' ' + (puzzleIdx + 1) + ' · ' + puzzle.name.toUpperCase())
     : m === 'daily' ? 'DAILY · ' + todayKey() : m === 'weekly' ? 'WEEKLY · ' + runWeek + ' · ' + weeklyTwist(runWeek).name.toUpperCase() : m === 'trainer' ? 'TRAINER' : '';
   g2.tag.textContent = m === 'versus' ? 'PLAYER 2 · ARROWS' : m === 'cpu' ? 'COMPUTER · ' + aiLevel.toUpperCase() : m === 'online' ? (netIsGuest() ? 'YOU (GUEST)' : 'OPPONENT (GUEST)') : ghost ? 'GHOST · YOUR BEST ' + ghost.text : '';
@@ -4598,9 +5044,10 @@ function startMode(m, opts) {
     custom: { rules: runRules },
     puzzle: { preset: puzzle },
   }[m];
+  const cfgFinal = opts.practice ? Object.assign({}, cfg, opts.practice) : cfg;
   const vsCfg = runVs ? { vs: runVs } : null;
-  g1.configure(Object.assign({ seed: runSeeds.s1 }, cfg, vsCfg, runVs && runVs.help === 'p1' ? { incoming: 0.5 } : null));
-  g2.configure(ghost ? Object.assign({ seed: runSeeds.s1 }, cfg) : Object.assign({ seed: runSeeds.s2 }, vsCfg, runVs && runVs.help === 'p2' ? { incoming: 0.5 } : null));   // a ghost plays the very same pieces
+  g1.configure(Object.assign({ seed: runSeeds.s1 }, cfgFinal, vsCfg, runVs && runVs.help === 'p1' ? { incoming: 0.5 } : null));
+  g2.configure(ghost ? Object.assign({ seed: runSeeds.s1 }, cfgFinal) : Object.assign({ seed: runSeeds.s2 }, vsCfg, runVs && runVs.help === 'p2' ? { incoming: 0.5 } : null));   // a ghost plays the very same pieces
   g1.reset(); g2.reset();
   bot.piece = null;
   releaseAll(); acc = 0; simStep = 0;
@@ -4856,7 +5303,7 @@ function setTheme(name) {
 document.addEventListener('keydown', keydown);
 document.addEventListener('keyup', keyup);
 if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('blur', releaseAll);
-$('verNote').textContent = 'Version ' + VERSION + ' · made by Mikey-0000'; bindSeason(); bindKeypad(); bindBackup(); bindLang(); bindTheme(); bindVs(); bindSeries(); bindCampaign(); bindSwipe(); bindDrills(); bindShare(); bindOnline(); bindNet();
+$('verNote').textContent = 'Version ' + VERSION + ' · made by Mikey-0000'; bindSeason(); bindPad(); bindAnalysis(); bindKeypad(); bindBackup(); bindLang(); bindTheme(); bindVs(); bindSeries(); bindCampaign(); bindSwipe(); bindDrills(); bindShare(); bindOnline(); bindNet();
 bindMenu(); bindStats(); bindReplay(); bindMaker(); bindRules();
 $('btnRules').addEventListener('click', (e) => { openPanel('rules'); e.currentTarget.blur(); });
 $('btnStats').addEventListener('click', (e) => { openPanel('stats'); e.currentTarget.blur(); });

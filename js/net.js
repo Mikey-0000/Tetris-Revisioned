@@ -110,6 +110,7 @@ function netAttach(ch, role) {
   ch.onmessage = (e) => netOnMessage(e && typeof e === 'object' && 'data' in e ? e.data : e);
   ch.onclose = () => { if (net && net.ch === ch) netLost(); };
   netSay(role === 'host' ? 'Connected! Starting…' : 'Connected! Waiting for the host to start…');
+  setTimeout(netShowRoute, 1500);
   if (role === 'host') netStartGame();
 }
 
@@ -178,6 +179,52 @@ async function netJoin(offerText) {   // returns the reply code to send back
   await waitIce(pc);
   return packDesc(pc.localDescription);
 }
+// ----- connection checks (to see whether two different networks will work) -----
+// What kinds of addresses did the browser find? host = your own network, srflx = your public address (a STUN server answered), relay = a TURN server answered.
+function describeProbe(types) {
+  const t = types || {}, host = t.host | 0, srflx = t.srflx | 0, relay = t.relay | 0;
+  if (!host && !srflx && !relay) return { level: 'bad', text: 'No connection details found at all. WebRTC may be blocked in this browser (or by an extension).' };
+  if (relay) return { level: 'good', text: 'Your relay (TURN) server answered. Online 2P should work between different networks, even strict ones.' };
+  if (srflx) return { level: 'ok', text: 'Your public address was found, so Online 2P should work between most home networks. If it fails, add a TURN relay under Advanced.' };
+  return { level: 'warn', text: 'Only your local address was found. Playing with someone on another network will probably fail; the same Wi-Fi works. Add a TURN relay under Advanced, or try another network.' };
+}
+async function netProbe(timeoutMs) {   // -> { host, srflx, relay } counts
+  const out = { host: 0, srflx: 0, relay: 0 };
+  if (typeof RTCPeerConnection === 'undefined') return out;
+  const pc = new RTCPeerConnection(rtcConfig());
+  pc.createDataChannel('probe');
+  pc.addEventListener('icecandidate', (e) => { const c = e.candidate; if (c && c.type && c.type in out) out[c.type]++; });
+  try {
+    await pc.setLocalDescription(await pc.createOffer());
+    await new Promise((done) => {
+      const t = setTimeout(done, timeoutMs || 6000);
+      pc.addEventListener('icegatheringstatechange', () => { if (pc.iceGatheringState === 'complete') { clearTimeout(t); done(); } });
+      if (pc.iceGatheringState === 'complete') { clearTimeout(t); done(); }
+    });
+  } catch (e) { /* report what we have */ }
+  try { pc.close(); } catch (e) { /* ignore */ }
+  return out;
+}
+// After connecting: is it direct, or going through a relay? stats = the RTCStatsReport (a Map)
+function routeOf(stats) {
+  if (!stats || typeof stats.forEach !== 'function') return 'unknown';
+  let pair = null; const cands = {};
+  stats.forEach((s) => { if (s.type === 'candidate-pair' && (s.nominated || s.selected) && s.state === 'succeeded') pair = s; if (s.type === 'local-candidate' || s.type === 'remote-candidate') cands[s.id] = s; });
+  if (!pair) return 'unknown';
+  const a = cands[pair.localCandidateId], b = cands[pair.remoteCandidateId];
+  if ((a && a.candidateType === 'relay') || (b && b.candidateType === 'relay')) return 'relay';
+  if ((a && a.candidateType === 'host') && (b && b.candidateType === 'host')) return 'same-network';
+  return 'direct';
+}
+async function netShowRoute() {
+  if (!rtc || !rtc.pc || !rtc.pc.getStats) return '';
+  try {
+    const r = routeOf(await rtc.pc.getStats());
+    const label = { relay: 'through your relay server', 'same-network': 'on the same network', direct: 'directly between your networks' }[r];
+    if (label && $('netRoute')) $('netRoute').textContent = 'Connection: ' + label + '.';
+    return r;
+  } catch (e) { return 'unknown'; }
+}
 function bindNet() {
   const show = (id, on) => $(id).classList.toggle('hidden', !on);
   const fail = (e) => netSay(e && e.message ? e.message : 'Something went wrong.', true);
@@ -192,6 +239,11 @@ function bindNet() {
     try { netSay('Making your reply…'); $('netAnswer').value = await netJoin($('netOfferIn').value); netSay('Send this reply back to the host. The game starts by itself.'); } catch (e) { fail(e); }
   });
   [['netCopyOffer', 'netOffer'], ['netCopyAnswer', 'netAnswer']].forEach(([b, t]) => $(b).addEventListener('click', () => copyText($(t).value, null).then((ok) => netSay(ok ? 'Copied ✓' : 'Select the code and copy it by hand.'))));
+  $('netTest').addEventListener('click', async () => {
+    $('netTestMsg').textContent = 'Checking… (a few seconds)'; $('netTestMsg').classList.remove('bad');
+    const d = describeProbe(await netProbe());
+    $('netTestMsg').textContent = d.text; $('netTestMsg').classList.toggle('bad', d.level === 'bad' || d.level === 'warn');
+  });
   $('netClose').addEventListener('click', closePanel);
   $('iceSave').addEventListener('click', () => {
     const ice = cleanIce({ url: $('iceUrl').value, user: $('iceUser').value, cred: $('iceCred').value });

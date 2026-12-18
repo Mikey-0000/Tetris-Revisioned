@@ -11,7 +11,7 @@ let replayPos = 0;
 
 function beginRecording(opts) {
   if (replaying) return;       // watching a replay: startMode was called by the replay itself
-  if (mode === 'rogue') { recording = null; return; }   // the boosts you pick happen between steps, so a run cannot be replayed
+  if (mode === 'rogue' || mode === 'practice') { recording = null; return; }   // the boosts you pick happen between steps, so a run cannot be replayed
   recording = {
     mode, s1: runSeeds.s1, s2: runSeeds.s2, ai: aiLevel,
     puzzle: mode === 'puzzle' ? (customPuzzle ? encodePuzzle(customPuzzle) : null) : null,
@@ -127,11 +127,12 @@ function renderReplays() {
   list.forEach((r) => {
     const row = el('div', 'rrow');
     row.appendChild(el('span', '', replayTitle(r)));
-    const w = el('button', 'primary', 'Watch'); w.addEventListener('click', () => startReplay(r));
-    const h = el('button', '', 'Highlight'); h.addEventListener('click', () => openHighlight(r));
-    const l = el('button', '', 'Link'); l.addEventListener('click', () => { shareReplay(r, $('replayLinkBox'), l); });
-    const d = el('button', '', 'Delete'); d.addEventListener('click', () => { deleteReplay(r.date); renderReplays(); });
-    row.appendChild(w); row.appendChild(h); row.appendChild(l); row.appendChild(d);
+    const w = el('button', 'primary', tr('Watch')); w.addEventListener('click', () => startReplay(r));
+    const an = el('button', '', tr('Analyse')); an.addEventListener('click', () => openAnalysis(r));
+    const h = el('button', '', tr('Highlight')); h.addEventListener('click', () => openHighlight(r));
+    const l = el('button', '', tr('Link')); l.addEventListener('click', () => { shareReplay(r, $('replayLinkBox'), l); });
+    const d = el('button', '', tr('Delete')); d.addEventListener('click', () => { deleteReplay(r.date); renderReplays(); });
+    row.appendChild(w); row.appendChild(an); row.appendChild(h); row.appendChild(l); row.appendChild(d);
     box.appendChild(row);
   });
 }

@@ -50,7 +50,7 @@ function setTheme(name) {
 document.addEventListener('keydown', keydown);
 document.addEventListener('keyup', keyup);
 if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('blur', releaseAll);
-$('verNote').textContent = 'Version ' + VERSION + ' · made by Mikey-0000'; bindSeason(); bindKeypad(); bindBackup(); bindLang(); bindTheme(); bindVs(); bindSeries(); bindCampaign(); bindSwipe(); bindDrills(); bindShare(); bindOnline(); bindNet();
+$('verNote').textContent = 'Version ' + VERSION + ' · made by Mikey-0000'; bindSeason(); bindPad(); bindAnalysis(); bindKeypad(); bindBackup(); bindLang(); bindTheme(); bindVs(); bindSeries(); bindCampaign(); bindSwipe(); bindDrills(); bindShare(); bindOnline(); bindNet();
 bindMenu(); bindStats(); bindReplay(); bindMaker(); bindRules();
 $('btnRules').addEventListener('click', (e) => { openPanel('rules'); e.currentTarget.blur(); });
 $('btnStats').addEventListener('click', (e) => { openPanel('stats'); e.currentTarget.blur(); });

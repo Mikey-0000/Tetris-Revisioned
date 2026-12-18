@@ -124,7 +124,7 @@
     <h3>Display</h3>
     <label class="slider"><span>Next pieces shown</span><input id="setNext" type="range" min="1" max="5" step="1"><b id="setNextV"></b></label>
     <div class="mbtns tight"><button id="setBag">Bag viewer: off</button><button id="setCb">Colorblind patterns: off</button><label class="note">Language <select id="setLang" aria-label="Language"></select></label><button id="setSwipe">Swipe controls: on</button><button id="setMotion">Reduce motion: off</button></div>
-    <div class="mbtns tight"><button id="setKeypad">Key pad: on</button><label class="note">Size <input id="setKpSize" type="range" min="60" max="160" value="100" aria-label="Key pad size"></label><button id="setSeason">Seasonal extras: on</button><button id="setKpReset">Reset key pad position</button><button id="setHaptics">Vibrate on touch: on</button><button id="setRumble">Gamepad rumble: on</button></div>
+    <div class="mbtns tight"><button id="setKeypad">Key pad: on</button><label class="note">Size <input id="setKpSize" type="range" min="60" max="160" value="100" aria-label="Key pad size"></label><button id="setSeason">Seasonal extras: on</button><button id="btnPad">Gamepad buttons…</button><button id="setKpReset">Reset key pad position</button><button id="setHaptics">Vibrate on touch: on</button><button id="setRumble">Gamepad rumble: on</button></div>
     <h3>Sound pack</h3>
     <div class="mbtns tight" id="packBtns"></div>
     <h3>Sound</h3>
@@ -207,6 +207,11 @@
     <h2>My theme</h2>
     <p class="note">Pick colours and watch the game change. Your theme is saved here, and you can share it as a link.</p>
     <div id="themeGrid" class="colorgrid"></div>
+    <h3>Gallery</h3>
+    <div id="themeGallery" class="gallery"></div>
+    <h3>Use a theme from a friend</h3>
+    <div class="mbtns tight"><input id="themeImportBox" class="linkbox" placeholder="Paste a theme link here" aria-label="Theme link to import"><button id="themeImport">Use it</button></div>
+    <p id="themeImportMsg" class="note"></p>
     <input id="themeLink" class="linkbox hidden" readonly aria-label="Theme link">
     <div class="mbtns tight"><button id="themeShare" class="primary">Share as link</button><button id="themeReset">Reset</button></div>
     <div class="mbtns"><button id="themeClose">Close</button></div>
@@ -227,9 +232,35 @@
     <p id="replayEmpty" class="note">No replays yet. Finish a game first.</p>
     <div class="mbtns"><button id="replaysClose" class="primary">Done</button></div>
   </div>
+  <div class="mpanel" id="panel-pad" role="dialog" aria-modal="true" aria-label="Gamepad buttons">
+    <h2>Gamepad buttons</h2>
+    <p class="note">Press “Change”, then press the button you want. Start (pause) and Back (restart) always keep their jobs. The left stick and D-pad can still move the piece.</p>
+    <p id="padStatus" class="note"></p>
+    <div id="padList"></div>
+    <div class="mbtns"><button id="padReset">Reset buttons</button><button id="padClose" class="primary">Back to settings</button></div>
+  </div>
+  <div class="mpanel" id="panel-analysis" role="dialog" aria-modal="true" aria-label="Game analysis">
+    <h2>Game analysis</h2>
+    <p id="anStatus" class="note"></p>
+    <div id="anBody" class="hidden">
+      <div id="anSummary" class="stats-grid"></div>
+      <h3>Your stack <span class="note">one bar per piece · red = costly move · click to watch</span></h3>
+      <div id="anTimeline" class="timeline"></div>
+      <h3>Moves that cost you most</h3>
+      <div id="anWorst"></div>
+      <p id="anWorstEmpty" class="note hidden">Every move was close to what the computer would play.</p>
+      <h3>Finesse</h3>
+      <div id="anFinesse"></div>
+      <p class="note">“Matched” means as good as the computer's best spot by its own scoring. Pieces you held are not rated for finesse. A held key counts as one press.</p>
+    </div>
+    <div class="mbtns"><button id="anClose" class="primary">Back to replays</button></div>
+  </div>
   <div class="mpanel" id="panel-net" role="dialog" aria-modal="true" aria-label="Online 2 players">
     <h2>Online 2 players</h2>
     <p class="note">Plays straight between two browsers, with no game server. One of you hosts and the other joins; you swap two codes in a chat. Both of you need this page open. Works best on a good connection.</p>
+    <div class="mbtns tight"><button id="netTest">Test my connection</button></div>
+    <p id="netTestMsg" class="note"></p>
+    <p id="netRoute" class="note"></p>
     <div class="mbtns tight"><button id="netHost" class="primary">Host a game</button><button id="netJoin">Join a game</button></div>
     <div id="netHostBox" class="hidden">
       <p class="note">1. Send this code to your friend:</p>
@@ -286,6 +317,7 @@
   <b>REPLAY</b>
   <button id="rpPause">Pause</button>
   <button id="rpSpeed1">1×</button><button id="rpSpeed2">2×</button><button id="rpSpeed4">4×</button>
+  <button id="rpTake">Take over from here</button>
   <button id="rpExit">Exit replay (R)</button>
 </div>
 <div id="achToast"><small>Achievement unlocked</small><b id="achToastName"></b><span id="achToastDesc"></span></div>
@@ -385,6 +417,7 @@
 <script src="js/streaks.js"></script>
 <script src="js/stats.js"></script>
 <script src="js/replay.js"></script>
+<script src="js/analysis.js"></script>
 <script src="js/share.js"></script>
 <script src="js/online.js"></script>
 <script src="js/net.js"></script>
@@ -393,6 +426,7 @@
 <script src="js/drills.js"></script>
 <script src="js/i18n.js"></script>
 <script src="js/season.js"></script>
+<script src="js/gamepad.js"></script>
 <script src="js/keypad.js"></script>
 <script src="js/backup.js"></script>
 <script src="js/theme.js"></script>

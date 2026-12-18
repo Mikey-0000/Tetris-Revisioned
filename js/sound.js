@@ -37,6 +37,9 @@ const PACK_FNS = {
   chiptune: ([f, d, w, dl, v]) => [[f, d * 0.85, 'square', dl, v * 0.9], [f * 2, d * 0.45, 'square', dl + 0.035, v * 0.35]],   // square wave + a quick octave echo
   piano: ([f, d, w, dl, v]) => [[f, d * 2.4, 'triangle', dl, v * 1.15], [f * 2, d * 1.3, 'sine', dl, v * 0.35], [f * 3, d * 0.7, 'sine', dl, v * 0.15]],   // soft, ringing, with overtones
   arcade: ([f, d, w, dl, v], name) => [[f, d * 1.1, 'sawtooth', dl, v * 0.75, RISING.has(name) ? f * 1.45 : f * 0.45]],   // gritty, with a pitch slide
+  bells: ([f, d, w, dl, v]) => [[f * 1.5, d * 3, 'sine', dl, v * 0.9], [f * 1.5 * 2.76, d * 1.6, 'sine', dl, v * 0.3], [f * 1.5 * 5.4, d * 0.8, 'sine', dl, v * 0.12]],   // a struck bell: odd overtones that ring out
+  bubble: ([f, d, w, dl, v], name) => [[f * 0.8, d * 1.3, 'sine', dl, v * 1.1, f * (RISING.has(name) ? 1.6 : 0.5)]],   // round blips that glide up or down
+  laser: ([f, d, w, dl, v], name) => [[f * 1.4, d * 0.9, 'sawtooth', dl, v * 0.55, f * (RISING.has(name) ? 3 : 0.3)], [f * 0.7, d * 0.5, 'square', dl, v * 0.25]],   // zaps
 };
 function packTones(name) {
   const fn = PACK_FNS[typeof settings !== 'undefined' ? settings.soundPack : 'synth'] || PACK_FNS.synth;

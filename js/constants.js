@@ -18,7 +18,7 @@ const THEMES = ['neon', 'aero', 'gameboy', 'sunset', 'ocean', 'matrix', 'candy',
 const MODE_NAMES = {
   marathon: 'Marathon', sprint: 'Sprint 40', ultra: 'Ultra 2:00', hard: 'Hard', zen: 'Zen',
   survival: 'Survival', puzzle: 'Puzzle', versus: '2 Players', cpu: 'vs Computer', daily: 'Daily', weekly: 'Weekly', trainer: 'Trainer',
-  cheese: 'Cheese race', invisible: 'Invisible', flip: 'Flip', blitz: 'Blitz 3:00', custom: 'Custom', online: 'Online 2P', coop: 'Co-op', rogue: 'Roguelike',
+  cheese: 'Cheese race', invisible: 'Invisible', flip: 'Flip', blitz: 'Blitz 3:00', custom: 'Custom', online: 'Online 2P', coop: 'Co-op', rogue: 'Roguelike', practice: 'Practice',
 };
 const HAS_LB = new Set(['marathon', 'sprint', 'ultra', 'hard', 'survival', 'daily', 'weekly', 'cheese', 'invisible', 'flip', 'blitz', 'coop', 'rogue']);
 // the weekly challenge: the same pieces for everyone all week, plus one twist chosen by the week

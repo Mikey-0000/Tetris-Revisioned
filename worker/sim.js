@@ -30,7 +30,7 @@ const THEMES = ['neon', 'aero', 'gameboy', 'sunset', 'ocean', 'matrix', 'candy',
 const MODE_NAMES = {
   marathon: 'Marathon', sprint: 'Sprint 40', ultra: 'Ultra 2:00', hard: 'Hard', zen: 'Zen',
   survival: 'Survival', puzzle: 'Puzzle', versus: '2 Players', cpu: 'vs Computer', daily: 'Daily', weekly: 'Weekly', trainer: 'Trainer',
-  cheese: 'Cheese race', invisible: 'Invisible', flip: 'Flip', blitz: 'Blitz 3:00', custom: 'Custom', online: 'Online 2P', coop: 'Co-op', rogue: 'Roguelike',
+  cheese: 'Cheese race', invisible: 'Invisible', flip: 'Flip', blitz: 'Blitz 3:00', custom: 'Custom', online: 'Online 2P', coop: 'Co-op', rogue: 'Roguelike', practice: 'Practice',
 };
 const HAS_LB = new Set(['marathon', 'sprint', 'ultra', 'hard', 'survival', 'daily', 'weekly', 'cheese', 'invisible', 'flip', 'blitz', 'coop', 'rogue']);
 // the weekly challenge: the same pieces for everyone all week, plus one twist chosen by the week
@@ -565,9 +565,12 @@ class Game {
     const tr = this.trainer;
     if (!this.hint) return null;
     const at = (cells) => cells.map(([x, y]) => x + ',' + y).sort().join(' ');
+    const mineScore = this.hint.exact ? 0 : aiPlacementScore(this, p.cells, p.x, p.y);
     const good = this.hint.exact
       ? at(p.cells.map(([cx, cy]) => [p.x + cx, p.y + cy])) === at(this.hint.cells)   // a drill with one right answer
-      : aiPlacementScore(this, p.cells, p.x, p.y) >= this.hint.score - 1e-9;
+      : mineScore >= this.hint.score - 1e-9;
+    this.lastPlaced = { kind: p.kind, cells: p.cells, x: p.x, y: p.y };          // for the replay analysis
+    this.lastLoss = good || this.hint.exact ? 0 : this.hint.score - mineScore;
     tr.total++;
     if (good) { tr.matches++; tr.streak++; tr.best = Math.max(tr.best, tr.streak); } else tr.streak = 0;
     if (this.onJudge) this.onJudge(good, tr);

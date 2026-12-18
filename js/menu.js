@@ -96,7 +96,7 @@ function bindMenu() {
   [['keyDefault', 'default'], ['keyLeft', 'left'], ['keyRight', 'right']].forEach(([id, p]) => $(id).addEventListener('click', () => { applyKeyPreset(p); renderSettings(); $('bindMsg').textContent = 'Keys set: ' + $(id).textContent; }));
   $('setSwipe').addEventListener('click', () => { setSetting('swipe', !settings.swipe); renderSettings(); });
   SOUND_PACKS.forEach((p) => {
-    const b = el('button', '', { synth: 'Synth', chiptune: 'Chiptune', piano: 'Soft piano', arcade: 'Retro arcade' }[p]);
+    const b = el('button', '', { synth: 'Synth', chiptune: 'Chiptune', piano: 'Soft piano', arcade: 'Retro arcade', bells: 'Bells', bubble: 'Bubbles', laser: 'Lasers' }[p]);
     b.dataset.pack = p;
     b.addEventListener('click', () => { setSetting('soundPack', p); renderSettings(); sfx('clear2'); });
     $('packBtns').appendChild(b);

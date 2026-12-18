@@ -21,7 +21,7 @@ function startMode(m, opts) {
   coopShown = 0;
   runWeek = m === 'weekly' ? (opts.s1 != null ? weekFromSeed(opts.s1) : ghost ? weekFromSeed(ghost.s1) : weekKey()) || weekKey() : '';
   runSeeds = { s1: ghost ? ghost.s1 : opts.s1 != null ? opts.s1 : m === 'daily' ? seedFromText(todayKey()) : m === 'weekly' ? seedFromText('week-' + runWeek) : newSeed(), s2: opts.s2 != null ? opts.s2 : newSeed() };
-  g1.tag.textContent = m === 'coop' ? 'CO-OP' : m === 'rogue' ? 'RUN' : m === 'versus' ? 'PLAYER 1 · WASD' : m === 'cpu' ? 'YOU · WASD or ARROWS' : m === 'online' ? (netIsGuest() ? 'OPPONENT (HOST)' : 'YOU (HOST)') : ghost ? 'YOU'
+  g1.tag.textContent = m === 'practice' ? 'PRACTICE · FROM A MOMENT' : m === 'coop' ? 'CO-OP' : m === 'rogue' ? 'RUN' : m === 'versus' ? 'PLAYER 1 · WASD' : m === 'cpu' ? 'YOU · WASD or ARROWS' : m === 'online' ? (netIsGuest() ? 'OPPONENT (HOST)' : 'YOU (HOST)') : ghost ? 'YOU'
     : m === 'puzzle' ? (customPuzzle ? 'CUSTOM PUZZLE' : (packId === 'classic' ? 'PUZZLE' : packById(packId).name.toUpperCase()) + ' ' + (puzzleIdx + 1) + ' · ' + puzzle.name.toUpperCase())
     : m === 'daily' ? 'DAILY · ' + todayKey() : m === 'weekly' ? 'WEEKLY · ' + runWeek + ' · ' + weeklyTwist(runWeek).name.toUpperCase() : m === 'trainer' ? 'TRAINER' : '';
   g2.tag.textContent = m === 'versus' ? 'PLAYER 2 · ARROWS' : m === 'cpu' ? 'COMPUTER · ' + aiLevel.toUpperCase() : m === 'online' ? (netIsGuest() ? 'YOU (GUEST)' : 'OPPONENT (GUEST)') : ghost ? 'GHOST · YOUR BEST ' + ghost.text : '';
@@ -39,9 +39,10 @@ function startMode(m, opts) {
     custom: { rules: runRules },
     puzzle: { preset: puzzle },
   }[m];
+  const cfgFinal = opts.practice ? Object.assign({}, cfg, opts.practice) : cfg;
   const vsCfg = runVs ? { vs: runVs } : null;
-  g1.configure(Object.assign({ seed: runSeeds.s1 }, cfg, vsCfg, runVs && runVs.help === 'p1' ? { incoming: 0.5 } : null));
-  g2.configure(ghost ? Object.assign({ seed: runSeeds.s1 }, cfg) : Object.assign({ seed: runSeeds.s2 }, vsCfg, runVs && runVs.help === 'p2' ? { incoming: 0.5 } : null));   // a ghost plays the very same pieces
+  g1.configure(Object.assign({ seed: runSeeds.s1 }, cfgFinal, vsCfg, runVs && runVs.help === 'p1' ? { incoming: 0.5 } : null));
+  g2.configure(ghost ? Object.assign({ seed: runSeeds.s1 }, cfgFinal) : Object.assign({ seed: runSeeds.s2 }, vsCfg, runVs && runVs.help === 'p2' ? { incoming: 0.5 } : null));   // a ghost plays the very same pieces
   g1.reset(); g2.reset();
   bot.piece = null;
   releaseAll(); acc = 0; simStep = 0;
