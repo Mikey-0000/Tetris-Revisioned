@@ -1,0 +1,9 @@
+# Cloudflare: serves the built website (the site/ folder) on Cloudflare's network.
+#   python3 tools/site.py      (builds site/)
+#   npx wrangler deploy        (uploads it; needs `npx wrangler login` once, or the CLOUDFLARE_API_TOKEN secret in CI)
+# The optional world leaderboard is a separate Worker in worker/ (see worker/README.md).
+name = "tetris"
+compatibility_date = "2024-11-01"
+
+[assets]
+directory = "./site"

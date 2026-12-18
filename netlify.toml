@@ -1,0 +1,4 @@
+# Netlify: connect the repo, or drag the site/ folder in after running  python3 tools/site.py
+[build]
+  command = "python3 tools/site.py"
+  publish = "site"

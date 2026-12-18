@@ -1,0 +1,41 @@
+# Optional, manual: publish the site to Cloudflare (and optionally the world-leaderboard Worker).
+# One-time set-up (never paste these anywhere but GitHub):
+#   Repo > Settings > Secrets and variables > Actions > New repository secret:
+#     CLOUDFLARE_API_TOKEN   (token with "Workers Scripts: Edit"; add "D1: Edit" to deploy the leaderboard)
+#     CLOUDFLARE_ACCOUNT_ID
+# Then Actions > "Deploy to Cloudflare" > Run workflow.
+name: Deploy to Cloudflare
+on:
+  workflow_dispatch:
+    inputs:
+      worker:
+        description: "Also deploy the leaderboard Worker (needs the D1 database_id in worker/wrangler.toml)"
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - name: Test
+        run: sh tests/run.sh
+      - name: Build the site
+        run: python3 tools/site.py
+      - name: Deploy the website
+        run: npx --yes wrangler@4 deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      - name: Deploy the leaderboard Worker
+        if: ${{ inputs.worker }}
+        working-directory: worker
+        run: npx --yes wrangler@4 deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
