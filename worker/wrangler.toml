@@ -1,0 +1,17 @@
+name = "tetris-scores"
+main = "index.js"
+compatibility_date = "2024-11-01"
+
+# After `wrangler d1 create tetris-scores`, paste the database_id it prints:
+[[d1_databases]]
+binding = "DB"
+database_name = "tetris-scores"
+database_id = "PUT-YOUR-DATABASE-ID-HERE"
+
+# Optional: re-play every submitted score on the server (needs the Workers Paid plan: it takes more CPU time than the free plan allows).
+# [vars]
+# VERIFY = "1"
+
+# Optional: only allow your own site to call the Worker (default is any site).
+# [vars]
+# ALLOW_ORIGIN = "https://mikey-0000.github.io"

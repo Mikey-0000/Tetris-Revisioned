@@ -1,0 +1,21 @@
+# Re-makes the README pictures in docs/screens/ with a real browser. Run it by hand: Actions > Screenshots > Run workflow.
+# It uploads the pictures as a downloadable "screens" artifact (it does not change your repository).
+name: Screenshots
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install playwright && python -m playwright install --with-deps chromium
+      - run: python tools/screens.py out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: screens
+          path: out/*.png
