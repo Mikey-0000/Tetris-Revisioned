@@ -174,6 +174,9 @@ kbd { display: inline-block; min-width: 24px; padding: 1px 7px; text-align: cent
 
 /* ---------- right-hand cards ---------- */
 .card { padding: 14px; border-radius: 14px; background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.14); }
+@supports (background: color-mix(in srgb, red 50%, blue)) {
+  .card { background: color-mix(in srgb, currentColor 6%, transparent); border-color: color-mix(in srgb, currentColor 20%, transparent); }
+}
 
 .cardtitle { font-size: 10px; letter-spacing: 2px; text-transform: uppercase; opacity: 0.6; margin-bottom: 10px; }
 
@@ -475,6 +478,10 @@ body[data-theme="spooky"] #over, body[data-theme="spooky"] #help, body[data-them
 
 #players { display: flex; gap: 26px; }
 
+#leftcol { display: flex; gap: 10px; }
+
+#leftcol > aside { width: 190px; }
+
 .player { display: flex; gap: 14px; }
 
 .side { width: max(112px, calc(var(--cell) * 3.6)); display: flex; flex-direction: column; gap: 10px; }
@@ -505,7 +512,8 @@ aside { width: 190px; display: flex; flex-direction: column; gap: 10px; }
     #players { gap: 10px; }
     .player { flex-direction: column; align-items: center; gap: 8px; }
     .side { width: auto; flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 4px 14px; }
-    aside { width: 100%; }
+    aside, #leftcol > aside { width: 100%; }
+    #leftcol { flex-direction: column; width: 100%; }
     .keyscard { display: none; }
     #right { width: 100%; }
     h1 { font-size: 22px; }
@@ -749,11 +757,12 @@ body.rm #seasonLayer, body.rm .flake { display: none; }
 
 /* ---------- desktop: fit the window. The panel never grows taller than the screen; the side columns scroll inside it. ---------- */
 @media (min-width: 1181px) and (hover: hover) {
-    :root { --cell: clamp(14px, calc((100vh - 160px) / 20), 44px); }
-    body.versus { --cell: clamp(14px, min(calc((100vh - 160px) / 20), calc((100vw - 640px) / 27.5)), 44px); }
+    :root { --cell: clamp(14px, min(calc((100vh - 160px) / 20), calc((100vw - 840px) / 13.6)), 44px); }
+    body.versus { --cell: clamp(14px, min(calc((100vh - 160px) / 20), calc((100vw - 840px) / 27.5)), 44px); }
     body { place-items: start center; height: 100vh; min-height: 0; padding: 56px 12px 12px; overflow: hidden; }
     #app { max-height: calc(100vh - 68px); padding: 20px 24px; }
-    #app > aside { min-height: 0; overflow-y: auto; overflow-x: hidden; scrollbar-width: thin; padding-right: 4px; }
+    #leftcol, #app > aside { min-height: 0; }
+    #leftcol > aside, #app > aside { min-height: 0; overflow-y: auto; overflow-x: hidden; scrollbar-width: thin; }
     #players { min-height: 0; align-self: flex-start; }
   }
 </style>
@@ -766,7 +775,8 @@ body.rm #seasonLayer, body.rm .flake { display: none; }
 <iframe id="classicFrame" class="hidden" title="Classic Tetris"></iframe>
 <div id="bg"></div>
 <div id="app">
-  <aside id="left">
+  <div id="leftcol">
+  <aside id="left" class="card">
     <h1>TETRIS</h1>
     <div class="stat">Mode</div>
     <div id="modes" class="pills">
@@ -829,12 +839,15 @@ body.rm #seasonLayer, body.rm .flake { display: none; }
       <button data-theme="mine">My theme</button>
     </div>
     <div class="stat" id="bestRow"><span id="bestLabel">Best</span><b id="best">–</b></div>
+  </aside>
+  <aside id="menu" class="card">
     <div id="top5"><div class="stat">Top 5</div>
     <ol id="lb"></ol></div>
     <div id="btnrow"><button id="helpBtn">How to play (H)</button><button id="soundBtn">Sound: on (M)</button><button id="musicBtn">Music: on (U)</button></div>
     <div id="menuRow" class="pills"><button id="btnSettings">Settings</button><button id="btnStats">Stats</button><button id="btnReplays">Replays</button><button id="btnMaker">Puzzle maker</button><button id="btnRules">Custom rules</button><button id="btnTheme">My theme</button><button id="btnBackup">Backup</button><button id="btnCampaign">Campaign</button><button id="btnSeries">Tournaments</button><button id="btnVs">2P options</button><button id="btnGhost">Race my best</button><button id="btnNet">Online 2P</button><button id="btnOnline">Online scores</button></div>
     <a class="credit" href="https://github.com/Mikey-0000" target="_blank" rel="noopener">Made by Mikey-0000</a>
   </aside>
+  </div>
   <div id="players"></div>
   <aside id="right">
     <div class="card keyscard"><div class="cardtitle">Controls</div><div id="keys" class="keys"></div></div>
@@ -4610,7 +4623,7 @@ function layoutKeypad() {
     box.classList.toggle('hidden', !show);
     box.style.setProperty('--kp', String(scale));
     const x = kpPos.x, y = kpPos.y;
-    if (x == null || y == null) { box.style.left = second ? '' : '12px'; box.style.right = second ? '12px' : ''; box.style.top = ''; box.style.bottom = '12px'; }
+    if (x == null || y == null) { box.style.left = second ? '12px' : ''; box.style.right = second ? '' : '12px'; box.style.top = ''; box.style.bottom = '12px'; }
     else { box.style.left = (second ? x + 230 * scale : x) + 'px'; box.style.right = ''; box.style.top = y + 'px'; box.style.bottom = ''; }
     KEYPAD_ACTIONS.forEach((a) => { const c = kpCaps[pad][a]; if (c) c.querySelector('.kplab').textContent = keypadLabel(a, pad); });
   });

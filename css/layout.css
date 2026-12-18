@@ -8,6 +8,10 @@
 
 #players { display: flex; gap: 26px; }
 
+#leftcol { display: flex; gap: 10px; }
+
+#leftcol > aside { width: 190px; }
+
 .player { display: flex; gap: 14px; }
 
 .side { width: max(112px, calc(var(--cell) * 3.6)); display: flex; flex-direction: column; gap: 10px; }
@@ -38,7 +42,8 @@ aside { width: 190px; display: flex; flex-direction: column; gap: 10px; }
     #players { gap: 10px; }
     .player { flex-direction: column; align-items: center; gap: 8px; }
     .side { width: auto; flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 4px 14px; }
-    aside { width: 100%; }
+    aside, #leftcol > aside { width: 100%; }
+    #leftcol { flex-direction: column; width: 100%; }
     .keyscard { display: none; }
     #right { width: 100%; }
     h1 { font-size: 22px; }
@@ -282,10 +287,11 @@ body.rm #seasonLayer, body.rm .flake { display: none; }
 
 /* ---------- desktop: fit the window. The panel never grows taller than the screen; the side columns scroll inside it. ---------- */
 @media (min-width: 1181px) and (hover: hover) {
-    :root { --cell: clamp(14px, calc((100vh - 160px) / 20), 44px); }
-    body.versus { --cell: clamp(14px, min(calc((100vh - 160px) / 20), calc((100vw - 640px) / 27.5)), 44px); }
+    :root { --cell: clamp(14px, min(calc((100vh - 160px) / 20), calc((100vw - 840px) / 13.6)), 44px); }
+    body.versus { --cell: clamp(14px, min(calc((100vh - 160px) / 20), calc((100vw - 840px) / 27.5)), 44px); }
     body { place-items: start center; height: 100vh; min-height: 0; padding: 56px 12px 12px; overflow: hidden; }
     #app { max-height: calc(100vh - 68px); padding: 20px 24px; }
-    #app > aside { min-height: 0; overflow-y: auto; overflow-x: hidden; scrollbar-width: thin; padding-right: 4px; }
+    #leftcol, #app > aside { min-height: 0; }
+    #leftcol > aside, #app > aside { min-height: 0; overflow-y: auto; overflow-x: hidden; scrollbar-width: thin; }
     #players { min-height: 0; align-self: flex-start; }
   }

@@ -164,6 +164,9 @@ kbd { display: inline-block; min-width: 24px; padding: 1px 7px; text-align: cent
 
 /* ---------- right-hand cards ---------- */
 .card { padding: 14px; border-radius: 14px; background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.14); }
+@supports (background: color-mix(in srgb, red 50%, blue)) {
+  .card { background: color-mix(in srgb, currentColor 6%, transparent); border-color: color-mix(in srgb, currentColor 20%, transparent); }
+}
 
 .cardtitle { font-size: 10px; letter-spacing: 2px; text-transform: uppercase; opacity: 0.6; margin-bottom: 10px; }
 

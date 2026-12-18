@@ -98,7 +98,7 @@ function layoutKeypad() {
     box.classList.toggle('hidden', !show);
     box.style.setProperty('--kp', String(scale));
     const x = kpPos.x, y = kpPos.y;
-    if (x == null || y == null) { box.style.left = second ? '' : '12px'; box.style.right = second ? '12px' : ''; box.style.top = ''; box.style.bottom = '12px'; }
+    if (x == null || y == null) { box.style.left = second ? '12px' : ''; box.style.right = second ? '' : '12px'; box.style.top = ''; box.style.bottom = '12px'; }
     else { box.style.left = (second ? x + 230 * scale : x) + 'px'; box.style.right = ''; box.style.top = y + 'px'; box.style.bottom = ''; }
     KEYPAD_ACTIONS.forEach((a) => { const c = kpCaps[pad][a]; if (c) c.querySelector('.kplab').textContent = keypadLabel(a, pad); });
   });
