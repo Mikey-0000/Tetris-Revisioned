@@ -295,3 +295,36 @@ body.rm #seasonLayer, body.rm .flake { display: none; }
     #leftcol > aside, #app > aside { min-height: 0; overflow-y: auto; overflow-x: hidden; scrollbar-width: thin; }
     #players { min-height: 0; align-self: flex-start; }
   }
+
+/* ---------- phone: one screen, no scrolling to play. The board sits beside Next/Hold; the pad docks at the bottom and never covers the board. ---------- */
+@media (hover: none) and (pointer: coarse), (max-width: 760px) {
+    html { -webkit-text-size-adjust: 100%; }
+    body { padding-top: 46px; padding-bottom: calc(150px + env(safe-area-inset-bottom)); overscroll-behavior-y: contain; -webkit-tap-highlight-color: transparent; }
+    #views { top: 6px; }
+    #views button { padding: 5px 14px; }
+    :root { --cell: clamp(14px, min(calc((100vw - 138px) / 10), calc((100svh - 230px) / 20)), 34px); }
+    body.versus { --cell: clamp(12px, min(calc((100vw - 40px) / 10), calc((100svh - 330px) / 40)), 28px); }
+    #app { padding: 8px 8px 12px; gap: 12px; border-radius: 18px; }
+    h1 { font-size: 18px; }
+    /* single board: board on the left, the info column on the right */
+    body:not(.versus) .player { flex-direction: row; align-items: flex-start; gap: 8px; }
+    body:not(.versus) .side { order: 0; width: 84px; flex-direction: column; flex-wrap: nowrap; justify-content: flex-start; gap: 6px; }
+    body:not(.versus) .side .stat { padding: 4px 2px; }
+    body:not(.versus) .side .stat b { font-size: 15px; }
+    body:not(.versus) .side .stat span { font-size: 9px; letter-spacing: 0.5px; }
+    body:not(.versus) .nextlist { flex-direction: column; gap: 3px; }
+    /* the pad: full width at the bottom, big thumb targets */
+    .kp, .kp.hidden { left: 8px !important; right: 8px !important; top: auto !important; bottom: calc(8px + env(safe-area-inset-bottom)) !important; width: auto !important; padding: 6px; border-radius: 18px; }
+    .kp.hidden { display: none; }
+    #keypad2 { display: none; }
+    .kpgrip, .kplab { display: none; }
+    .kpgrid { gap: 6px; }
+    .kpcap { height: 56px !important; border-radius: 14px !important; }
+    .kpico { font-size: 24px !important; }
+    /* pause: a small round button in the corner (the pad has no room for it) */
+    body.kpon #touch { position: fixed; top: 8px; right: 8px; z-index: 55; padding: 0; }
+    body.kpon #touch button[data-act="pause"] { width: 38px; height: 38px; border-radius: 50%; font-size: 15px; }
+    /* panels and the pause menu use the whole screen */
+    #modal .panel, .modal-box { max-width: 100vw; }
+    button, .pill { min-height: 32px; }
+  }

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>Tetris</title>
 <meta name="theme-color" content="#0a1028">
 <meta name="description" content="A browser Tetris with many modes, themes, puzzles, replays and online play.">
@@ -765,6 +765,39 @@ body.rm #seasonLayer, body.rm .flake { display: none; }
     #leftcol > aside, #app > aside { min-height: 0; overflow-y: auto; overflow-x: hidden; scrollbar-width: thin; }
     #players { min-height: 0; align-self: flex-start; }
   }
+
+/* ---------- phone: one screen, no scrolling to play. The board sits beside Next/Hold; the pad docks at the bottom and never covers the board. ---------- */
+@media (hover: none) and (pointer: coarse), (max-width: 760px) {
+    html { -webkit-text-size-adjust: 100%; }
+    body { padding-top: 46px; padding-bottom: calc(150px + env(safe-area-inset-bottom)); overscroll-behavior-y: contain; -webkit-tap-highlight-color: transparent; }
+    #views { top: 6px; }
+    #views button { padding: 5px 14px; }
+    :root { --cell: clamp(14px, min(calc((100vw - 138px) / 10), calc((100svh - 230px) / 20)), 34px); }
+    body.versus { --cell: clamp(12px, min(calc((100vw - 40px) / 10), calc((100svh - 330px) / 40)), 28px); }
+    #app { padding: 8px 8px 12px; gap: 12px; border-radius: 18px; }
+    h1 { font-size: 18px; }
+    /* single board: board on the left, the info column on the right */
+    body:not(.versus) .player { flex-direction: row; align-items: flex-start; gap: 8px; }
+    body:not(.versus) .side { order: 0; width: 84px; flex-direction: column; flex-wrap: nowrap; justify-content: flex-start; gap: 6px; }
+    body:not(.versus) .side .stat { padding: 4px 2px; }
+    body:not(.versus) .side .stat b { font-size: 15px; }
+    body:not(.versus) .side .stat span { font-size: 9px; letter-spacing: 0.5px; }
+    body:not(.versus) .nextlist { flex-direction: column; gap: 3px; }
+    /* the pad: full width at the bottom, big thumb targets */
+    .kp, .kp.hidden { left: 8px !important; right: 8px !important; top: auto !important; bottom: calc(8px + env(safe-area-inset-bottom)) !important; width: auto !important; padding: 6px; border-radius: 18px; }
+    .kp.hidden { display: none; }
+    #keypad2 { display: none; }
+    .kpgrip, .kplab { display: none; }
+    .kpgrid { gap: 6px; }
+    .kpcap { height: 56px !important; border-radius: 14px !important; }
+    .kpico { font-size: 24px !important; }
+    /* pause: a small round button in the corner (the pad has no room for it) */
+    body.kpon #touch { position: fixed; top: 8px; right: 8px; z-index: 55; padding: 0; }
+    body.kpon #touch button[data-act="pause"] { width: 38px; height: 38px; border-radius: 50%; font-size: 15px; }
+    /* panels and the pause menu use the whole screen */
+    #modal .panel, .modal-box { max-width: 100vw; }
+    button, .pill { min-height: 32px; }
+  }
 </style>
 </head>
 <body data-theme="neon">
@@ -774,6 +807,16 @@ body.rm #seasonLayer, body.rm .flake { display: none; }
 </nav>
 <iframe id="classicFrame" class="hidden" title="Classic Tetris"></iframe>
 <div id="bg"></div>
+<div id="touch">
+    <button data-act="left" aria-label="Left">◀</button>
+    <button data-act="rotate" aria-label="Rotate">⟳</button>
+    <button data-act="right" aria-label="Right">▶</button>
+    <button data-act="down" aria-label="Soft drop">▼</button>
+    <button data-act="drop" aria-label="Hard drop">⤓</button>
+    <button data-act="hold" aria-label="Hold">⇄</button>
+    <button data-act="pause" aria-label="Pause">⏸</button>
+  </div>
+
 <div id="app">
   <div id="leftcol">
   <aside id="left" class="card">
@@ -1092,16 +1135,6 @@ body.rm #seasonLayer, body.rm .flake { display: none; }
   <button id="rpExit">Exit replay (R)</button>
 </div>
 <div id="achToast"><small>Achievement unlocked</small><b id="achToastName"></b><span id="achToastDesc"></span></div>
-<div id="touch">
-    <button data-act="left" aria-label="Left">◀</button>
-    <button data-act="rotate" aria-label="Rotate">⟳</button>
-    <button data-act="right" aria-label="Right">▶</button>
-    <button data-act="down" aria-label="Soft drop">▼</button>
-    <button data-act="drop" aria-label="Hard drop">⤓</button>
-    <button data-act="hold" aria-label="Hold">⇄</button>
-    <button data-act="pause" aria-label="Pause">⏸</button>
-  </div>
-
   <div id="help">
     <h2>HOW TO PLAY</h2>
     <h3>Goal</h3>
