@@ -9,6 +9,8 @@ function tick(dt) {
   active().forEach((g) => { sfxQuiet = !!ghost && g === g2; g.update(dt); sfxQuiet = false; });
   simStep++;
   endGame();
+  if (mode === 'coop') coopUI();
+  if (mode === 'rogue') { if (!rogueCheck()) rogueHud(); }
 }
 
 
@@ -48,7 +50,7 @@ function setTheme(name) {
 document.addEventListener('keydown', keydown);
 document.addEventListener('keyup', keyup);
 if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('blur', releaseAll);
-$('verNote').textContent = 'Version ' + VERSION + ' · made by Mikey-0000'; bindKeypad(); bindBackup(); bindLang(); bindTheme(); bindVs(); bindSeries(); bindCampaign(); bindSwipe(); bindDrills(); bindShare(); bindOnline(); bindNet();
+$('verNote').textContent = 'Version ' + VERSION + ' · made by Mikey-0000'; bindSeason(); bindKeypad(); bindBackup(); bindLang(); bindTheme(); bindVs(); bindSeries(); bindCampaign(); bindSwipe(); bindDrills(); bindShare(); bindOnline(); bindNet();
 bindMenu(); bindStats(); bindReplay(); bindMaker(); bindRules();
 $('btnRules').addEventListener('click', (e) => { openPanel('rules'); e.currentTarget.blur(); });
 $('btnStats').addEventListener('click', (e) => { openPanel('stats'); e.currentTarget.blur(); });
@@ -90,7 +92,7 @@ buildBackground();
 $('tip').textContent = TIPS[0];
 tipIdx = 1;
 const savedTheme = store.get('tetris-theme');
-setTheme(THEMES.includes(savedTheme) ? savedTheme : 'neon');
+setTheme(seasonalDefaultTheme(savedTheme));
 setMuted(muted);
 applyMusicSettings();
 applyDisplaySettings();

@@ -2,7 +2,7 @@
 // Needs: util.js, constants.js, puzzles.js, achievements.js, menu.js (PANEL_HOOKS)
 const STATS_KEY = 'tetris-stats';
 const HISTORY_MAX = 60;
-const EMPTY_STATS = () => ({ games: 0, lines: 0, pieces: 0, tspins: 0, tetrises: 0, maxCombo: 0, playMs: 0, history: [], solved: [], ach: {}, daily: [] });
+const EMPTY_STATS = () => ({ games: 0, lines: 0, pieces: 0, tspins: 0, tetrises: 0, maxCombo: 0, playMs: 0, history: [], solved: [], ach: {}, daily: [], days: [] });
 
 function loadStats() {
   const s = EMPTY_STATS();
@@ -13,6 +13,7 @@ function loadStats() {
       if (Array.isArray(raw.history)) s.history = raw.history.filter((h) => h && MODE_NAMES[h.mode] && Number.isFinite(h.score)).slice(-HISTORY_MAX);
       if (Array.isArray(raw.solved)) s.solved = raw.solved.filter((n) => (Number.isInteger(n) && n >= 0) || (typeof n === 'string' && /^[a-z]+:\d+$/.test(n)));   // classic puzzles are plain numbers, other packs 'pack:number'
       if (raw.ach && typeof raw.ach === 'object') Object.keys(raw.ach).forEach((k) => { if (Number.isFinite(raw.ach[k])) s.ach[k] = raw.ach[k]; });
+      if (Array.isArray(raw.days)) s.days = cleanDays(raw.days);
       if (Array.isArray(raw.daily)) s.daily = raw.daily.filter((d) => typeof d === 'string').slice(-400);
     }
   } catch (e) { /* start fresh */ }
@@ -45,6 +46,7 @@ function recordGame(info, history) {
   const s = loadStats();
   s.games++; s.lines += info.lines; s.pieces += info.pieces; s.tspins += info.tspins; s.tetrises += info.tetrises;
   s.maxCombo = Math.max(s.maxCombo, info.maxCombo); s.playMs += info.ms;
+  if (info.ms >= 5000 || info.lines > 0) noteDayPlayed(s);   // a real game counts as a day played
   if (history && info.value > 0 && !((info.mode === 'sprint' || info.mode === 'cheese') && !info.won)) {
     s.history.push({ t: Date.now(), mode: info.mode, score: info.value });
     s.history = s.history.slice(-HISTORY_MAX);
@@ -79,7 +81,7 @@ function flushStats() {   // zen and trainer never end: count the session when y
 
 // ---------- the panel ----------
 let statsMode = 'marathon';
-const GRAPH_MODES = ['marathon', 'ultra', 'hard', 'daily', 'weekly', 'blitz', 'invisible', 'flip', 'sprint', 'cheese', 'survival'];
+const GRAPH_MODES = ['marathon', 'ultra', 'hard', 'daily', 'weekly', 'blitz', 'invisible', 'flip', 'sprint', 'cheese', 'survival', 'coop', 'rogue'];
 
 function renderStats() {
   const s = loadStats();
@@ -90,6 +92,7 @@ function renderStats() {
    ['Best combo', s.maxCombo], ['Time played', hrs >= 1 ? hrs.toFixed(1) + ' h' : Math.round(s.playMs / 60000) + ' min'], ['Daily challenges', s.daily.length]]
     .forEach(([k, v]) => { const c = el('div', 'stat'); c.appendChild(el('b', '', String(v))); c.appendChild(el('span', '', k)); box.appendChild(c); });
 
+  renderStreaks(s);
   const pills = $('statPills');
   while (pills.firstChild) pills.removeChild(pills.firstChild);
   GRAPH_MODES.forEach((m) => {

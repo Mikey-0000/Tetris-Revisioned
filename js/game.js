@@ -62,6 +62,7 @@ class Game {
     this.seed = o.seed != null ? o.seed >>> 0 : newSeed();
     this.rng = mulberry32(this.seed);   // every random choice in this game comes from here
     this.vs = o.vs || { messy: 0, combo: true, attack: 100 };   // versus options (versus.js)
+    this.mods = { mult: 1, tspin: 1 };                       // Roguelike boosts (rogue.js); 1 = no effect
     this.incoming = o.incoming != null ? o.incoming : 1;       // handicap: 0.5 = receives half the garbage
     const rl = o.rules || {};   // custom rules: { startLevel, gravity (multiplier), hold (on/off), lockMs }
     this.startLevel = rl.startLevel || o.startLevel || 1;
@@ -336,7 +337,8 @@ class Game {
     } else {
       this.combo = -1;
     }
-    this.score += pts * this.level;
+    if (tspin && this.mods.tspin !== 1) pts *= this.mods.tspin;
+    this.score += Math.round(pts * this.level * this.mods.mult);
     if (label) this.popup(label);
     if (verdict) this.popup(verdict);
     if (tspin) sfx('tspin');

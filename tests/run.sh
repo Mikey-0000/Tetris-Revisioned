@@ -16,6 +16,8 @@ echo "== weekly";   node tests/weekly.test.js
 echo "== highlight"; node tests/highlight.test.js
 echo "== lang";      node tests/lang.test.js
 echo "== keypad";    node tests/keypad.test.js
+echo "== season";    node tests/season.test.js
+echo "== newmodes";  node tests/newmodes.test.js
 echo "== packs";    node tests/packs.test.js
 echo "== social";   node tests/social.test.js
 echo "== worker";   node tests/worker.test.js 2>/dev/null

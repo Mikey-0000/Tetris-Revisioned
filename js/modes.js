@@ -17,9 +17,11 @@ function startMode(m, opts) {
   const puzzle = currentPuzzle();
   runRules = m === 'custom' ? cleanRules(opts.rules || customRules) : null;
   runVs = two ? cleanVs(opts.vs || (replaying || m === 'online' ? null : vsOpts)) : null;
+  if (m === 'rogue') rogueStart(opts.s1 != null ? opts.s1 : newSeed()); else rogue = null;
+  coopShown = 0;
   runWeek = m === 'weekly' ? (opts.s1 != null ? weekFromSeed(opts.s1) : ghost ? weekFromSeed(ghost.s1) : weekKey()) || weekKey() : '';
   runSeeds = { s1: ghost ? ghost.s1 : opts.s1 != null ? opts.s1 : m === 'daily' ? seedFromText(todayKey()) : m === 'weekly' ? seedFromText('week-' + runWeek) : newSeed(), s2: opts.s2 != null ? opts.s2 : newSeed() };
-  g1.tag.textContent = m === 'versus' ? 'PLAYER 1 · WASD' : m === 'cpu' ? 'YOU · WASD or ARROWS' : m === 'online' ? (netIsGuest() ? 'OPPONENT (HOST)' : 'YOU (HOST)') : ghost ? 'YOU'
+  g1.tag.textContent = m === 'coop' ? 'CO-OP' : m === 'rogue' ? 'RUN' : m === 'versus' ? 'PLAYER 1 · WASD' : m === 'cpu' ? 'YOU · WASD or ARROWS' : m === 'online' ? (netIsGuest() ? 'OPPONENT (HOST)' : 'YOU (HOST)') : ghost ? 'YOU'
     : m === 'puzzle' ? (customPuzzle ? 'CUSTOM PUZZLE' : (packId === 'classic' ? 'PUZZLE' : packById(packId).name.toUpperCase()) + ' ' + (puzzleIdx + 1) + ' · ' + puzzle.name.toUpperCase())
     : m === 'daily' ? 'DAILY · ' + todayKey() : m === 'weekly' ? 'WEEKLY · ' + runWeek + ' · ' + weeklyTwist(runWeek).name.toUpperCase() : m === 'trainer' ? 'TRAINER' : '';
   g2.tag.textContent = m === 'versus' ? 'PLAYER 2 · ARROWS' : m === 'cpu' ? 'COMPUTER · ' + aiLevel.toUpperCase() : m === 'online' ? (netIsGuest() ? 'YOU (GUEST)' : 'OPPONENT (GUEST)') : ghost ? 'GHOST · YOUR BEST ' + ghost.text : '';
@@ -56,7 +58,8 @@ function startMode(m, opts) {
   nameForm.classList.add('hidden');
   appEl.classList.toggle('paused', false);
   modeButtons.forEach((b) => b.classList.toggle('active', b.dataset.mode === m));
-  renderKeys(m === 'versus');
+  renderKeys(m === 'versus' || m === 'coop');
+  if (m === 'coop') coopUI(); if (m === 'rogue') rogueHud();
   if (typeof refreshKeypad === 'function') refreshKeypad();
   refreshLB();
   active().forEach((g) => g.render(mode));

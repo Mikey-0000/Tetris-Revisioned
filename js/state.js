@@ -33,6 +33,7 @@ let runSeeds = { s1: 0, s2: 0 };
 let series = null;       // a tournament in progress (series.js)
 let stageIdx = -1;       // the campaign stage on screen, or -1 (campaign.js)
 let runVs = null;
+let rogue = null;     // the Roguelike run: { round, start, goal, picked, seed }
 let runWeek = '';   // the week key of the weekly challenge being played        // the options of a two-board game on screen (versus.js)
 let runRules = null;     // the rules of a Custom game on screen   // the seeds of the game on screen (a replay needs them)
 

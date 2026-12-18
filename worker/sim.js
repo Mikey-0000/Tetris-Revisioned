@@ -26,13 +26,13 @@ const QUEUE_LEN = 5;                                  // pieces drawn ahead (the
 const FLIP_MS = 12000, BLITZ_PHASE_MS = 30000, BLITZ_MS = 180000, INVIS_MS = 1600, CHEESE_ROWS = 10;
 const TIME_LIMIT = { ultra: ULTRA_MS, daily: ULTRA_MS, weekly: ULTRA_MS, blitz: BLITZ_MS };   // modes that end on a clock
 const VERSION = '2.0.0';   // also in CHANGELOG.md
-const THEMES = ['neon', 'aero', 'gameboy', 'sunset', 'ocean', 'matrix', 'candy', 'paper', 'blueprint', 'notebook', 'newsprint', 'sticky', 'chalk', 'contrast', 'mine'];
+const THEMES = ['neon', 'aero', 'gameboy', 'sunset', 'ocean', 'matrix', 'candy', 'paper', 'blueprint', 'notebook', 'newsprint', 'sticky', 'chalk', 'contrast', 'mine', 'festive', 'spooky'];
 const MODE_NAMES = {
   marathon: 'Marathon', sprint: 'Sprint 40', ultra: 'Ultra 2:00', hard: 'Hard', zen: 'Zen',
   survival: 'Survival', puzzle: 'Puzzle', versus: '2 Players', cpu: 'vs Computer', daily: 'Daily', weekly: 'Weekly', trainer: 'Trainer',
-  cheese: 'Cheese race', invisible: 'Invisible', flip: 'Flip', blitz: 'Blitz 3:00', custom: 'Custom', online: 'Online 2P',
+  cheese: 'Cheese race', invisible: 'Invisible', flip: 'Flip', blitz: 'Blitz 3:00', custom: 'Custom', online: 'Online 2P', coop: 'Co-op', rogue: 'Roguelike',
 };
-const HAS_LB = new Set(['marathon', 'sprint', 'ultra', 'hard', 'survival', 'daily', 'weekly', 'cheese', 'invisible', 'flip', 'blitz']);
+const HAS_LB = new Set(['marathon', 'sprint', 'ultra', 'hard', 'survival', 'daily', 'weekly', 'cheese', 'invisible', 'flip', 'blitz', 'coop', 'rogue']);
 // the weekly challenge: the same pieces for everyone all week, plus one twist chosen by the week
 const WEEKLY_TWISTS = [['invisible', 'Invisible stack', { fxMode: 'invisible' }], ['flip', 'Upside-down board', { fxMode: 'flip' }], ['rise', 'Rising rows', { fxMode: 'rise' }], ['fast', 'Fast fall', { fxMode: 'fast' }]];
 function weeklyTwist(key) {
@@ -171,6 +171,7 @@ class Game {
     this.seed = o.seed != null ? o.seed >>> 0 : newSeed();
     this.rng = mulberry32(this.seed);   // every random choice in this game comes from here
     this.vs = o.vs || { messy: 0, combo: true, attack: 100 };   // versus options (versus.js)
+    this.mods = { mult: 1, tspin: 1 };                       // Roguelike boosts (rogue.js); 1 = no effect
     this.incoming = o.incoming != null ? o.incoming : 1;       // handicap: 0.5 = receives half the garbage
     const rl = o.rules || {};   // custom rules: { startLevel, gravity (multiplier), hold (on/off), lockMs }
     this.startLevel = rl.startLevel || o.startLevel || 1;
@@ -445,7 +446,8 @@ class Game {
     } else {
       this.combo = -1;
     }
-    this.score += pts * this.level;
+    if (tspin && this.mods.tspin !== 1) pts *= this.mods.tspin;
+    this.score += Math.round(pts * this.level * this.mods.mult);
     if (label) this.popup(label);
     if (verdict) this.popup(verdict);
     if (tspin) sfx('tspin');

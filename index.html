@@ -37,6 +37,8 @@
       <button data-mode="flip">Flip</button>
       <button data-mode="blitz">Blitz 3:00</button>
       <button data-mode="custom">Custom</button>
+      <button data-mode="coop">Co-op</button>
+      <button data-mode="rogue">Roguelike</button>
       <button data-mode="daily">Daily</button>
       <button data-mode="weekly">Weekly</button>
       <button data-mode="trainer">Trainer</button>
@@ -77,6 +79,8 @@
       <button data-theme="sticky">Sticky</button>
       <button data-theme="chalk">Chalkboard</button>
       <button data-theme="contrast">High contrast</button>
+      <button data-theme="festive">Festive</button>
+      <button data-theme="spooky">Spooky</button>
       <button data-theme="mine">My theme</button>
     </div>
     <div class="stat" id="bestRow"><span id="bestLabel">Best</span><b id="best">–</b></div>
@@ -120,7 +124,7 @@
     <h3>Display</h3>
     <label class="slider"><span>Next pieces shown</span><input id="setNext" type="range" min="1" max="5" step="1"><b id="setNextV"></b></label>
     <div class="mbtns tight"><button id="setBag">Bag viewer: off</button><button id="setCb">Colorblind patterns: off</button><label class="note">Language <select id="setLang" aria-label="Language"></select></label><button id="setSwipe">Swipe controls: on</button><button id="setMotion">Reduce motion: off</button></div>
-    <div class="mbtns tight"><button id="setKeypad">Key pad: on</button><label class="note">Size <input id="setKpSize" type="range" min="60" max="160" value="100" aria-label="Key pad size"></label><button id="setKpReset">Reset key pad position</button><button id="setHaptics">Vibrate on touch: on</button><button id="setRumble">Gamepad rumble: on</button></div>
+    <div class="mbtns tight"><button id="setKeypad">Key pad: on</button><label class="note">Size <input id="setKpSize" type="range" min="60" max="160" value="100" aria-label="Key pad size"></label><button id="setSeason">Seasonal extras: on</button><button id="setKpReset">Reset key pad position</button><button id="setHaptics">Vibrate on touch: on</button><button id="setRumble">Gamepad rumble: on</button></div>
     <h3>Sound pack</h3>
     <div class="mbtns tight" id="packBtns"></div>
     <h3>Sound</h3>
@@ -130,6 +134,8 @@
   <div class="mpanel" id="panel-stats" role="dialog" aria-modal="true" aria-label="Stats">
     <h2>Stats</h2>
     <div id="statTotals" class="stats-grid"></div>
+    <h3>Streak <span id="streakText" class="note"></span></h3>
+    <div id="calendar" class="calendar" aria-label="Days you played in the last 12 weeks"></div>
     <h3>Your scores <span class="note">last 20 games</span></h3>
     <div id="statPills" class="pills"></div>
     <div id="statGraph" class="graph"></div>
@@ -174,6 +180,12 @@
     <div class="names"><input id="serN1" class="linkbox" maxlength="10" placeholder="Player 1" autocomplete="off"><input id="serN2" class="linkbox" maxlength="10" placeholder="Player 2" autocomplete="off"><input id="serN3" class="linkbox" maxlength="10" placeholder="Player 3" autocomplete="off"><input id="serN4" class="linkbox" maxlength="10" placeholder="Player 4" autocomplete="off"></div>
     <div class="mbtns tight"><button id="serBracket" class="primary">Start bracket</button></div>
     <div class="mbtns"><button id="serClose">Close</button></div>
+  </div>
+  <div class="mpanel" id="panel-rogue" role="dialog" aria-modal="true" aria-label="Choose a boost">
+    <h2 id="rogueTitle">Round cleared!</h2>
+    <p class="note">Pick one boost for the rest of your run. ⚠ boosts have a catch.</p>
+    <div id="rogueChoices" class="rogue"></div>
+    <p id="rogueHave" class="note"></p>
   </div>
   <div class="mpanel" id="panel-campaign" role="dialog" aria-modal="true" aria-label="Campaign">
     <h2>Campaign</h2>
@@ -339,6 +351,7 @@
     <p style="margin-top:14px"><button id="helpClose">Start playing</button></p>
   </div>
 
+  <div id="seasonLayer" aria-hidden="true"></div>
   <div id="sr" class="sr" role="status" aria-live="polite"></div>
   <div id="over" role="alertdialog" aria-labelledby="overTitle" aria-describedby="overMsg">
     <div>
@@ -369,6 +382,7 @@
 <script src="js/input.js"></script>
 <script src="js/menu.js"></script>
 <script src="js/achievements.js"></script>
+<script src="js/streaks.js"></script>
 <script src="js/stats.js"></script>
 <script src="js/replay.js"></script>
 <script src="js/share.js"></script>
@@ -378,9 +392,12 @@
 <script src="js/rules.js"></script>
 <script src="js/drills.js"></script>
 <script src="js/i18n.js"></script>
+<script src="js/season.js"></script>
 <script src="js/keypad.js"></script>
 <script src="js/backup.js"></script>
 <script src="js/theme.js"></script>
+<script src="js/coop.js"></script>
+<script src="js/rogue.js"></script>
 <script src="js/versus.js"></script>
 <script src="js/series.js"></script>
 <script src="js/campaign.js"></script>

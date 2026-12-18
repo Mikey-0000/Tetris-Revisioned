@@ -20,20 +20,22 @@ function perform(game, name) {
 function releaseAll() { for (const id of Object.keys(held)) delete held[id]; if (typeof keypadClear === 'function') keypadClear(); }
 
 // start holding: do the action now, and keep repeating it (after the delay) until released
-function press(id, game, name) {
+function press(id, game, name, who) {
+  if (mode === 'coop' && who && who !== coopTurn()) return;   // Co-op: only the player whose piece it is
   pressing = true; perform(game, name); pressing = false;
-  if (typeof keypadDown === 'function' && !id.startsWith('kp')) keypadDown(id, game === g2 && mode === 'versus' ? '2' : '1', name);
+  if (typeof keypadDown === 'function' && !id.startsWith('kp')) keypadDown(id, mode === 'coop' ? String(who || 1) : game === g2 && mode === 'versus' ? '2' : '1', name);
   if (!REPEATING.has(name)) return;
   if (name === 'left' || name === 'right') {   // the newest direction wins
     for (const [k, h] of Object.entries(held)) if (h.game === game && (h.name === 'left' || h.name === 'right') && h.name !== name) delete held[k];
   }
-  held[id] = { game, name, t: settings.das };
+  held[id] = { game, name, t: settings.das, who };
 }
 function release(id) { delete held[id]; if (typeof keypadUp === 'function') keypadUp(id); }
 
 // called once per game step with the step length in ms
 function advanceHeld(dt) {
   for (const h of Object.values(held)) {
+    if (mode === 'coop' && h.who && h.who !== coopTurn()) continue;   // not your piece now
     h.t -= dt;
     let guard = 0;
     while (h.t <= 0 && guard++ < 60) {
@@ -44,6 +46,7 @@ function advanceHeld(dt) {
 }
 
 function resolveKey(k) {   // which board and action does this key control?
+  if (mode === 'coop') { const c = coopKey(k); return c ? [g1, c.action, c.who] : null; }
   if (mode === 'versus') {
     if (P1_KEYS[k]) return [g1, P1_KEYS[k]];
     if (P2_KEYS[k]) return [g2, P2_KEYS[k]];
@@ -71,7 +74,7 @@ function keydown(e) {
   const r = resolveKey(k);
   if (!r) return;
   if (k.startsWith('Arrow') || k === ' ' || k === '/') e.preventDefault();
-  press(k, r[0], r[1]);
+  press(k, r[0], r[1], r[2]);
 }
 
 function keyup(e) { release(normKey(e.key)); }

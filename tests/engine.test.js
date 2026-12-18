@@ -110,7 +110,7 @@ t=run(); t.g1.render('marathon'); const cn=t.g1.cells.map(c=>c.className); ok('p
 // hold mini render
 t.key('c'); t.g1.render('marathon'); ok('hold panel painted & dimmed',t.g1.holdCells.filter(c=>/^cell [IOTSZJL]$/.test(c.className)).length===4&&t.g1.holdEl.style.opacity===0.4);
 // theme still cycles
-t.key('t'); ok('theme cycles',t.doc.body.dataset.theme==='aero'&&t.st['tetris-theme']==='aero');
+t.setTheme('neon'); t.key('t'); ok('theme cycles',t.doc.body.dataset.theme==='aero'&&t.st['tetris-theme']==='aero');
 
 // ---- embedded classic
 t=run(); const f=t.doc.getElementById('classicFrame'); t.doc.getElementById('viewModern'); t.doc.getElementById('viewClassic'); t.doc.getElementById('app'); ok('classic hidden at start',f._c.has('hidden')&&!t.els.app._c.has('hidden')&&t.els.viewModern._c.has('active'));

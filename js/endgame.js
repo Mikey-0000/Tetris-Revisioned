@@ -112,6 +112,12 @@ function endGame() {
     showOver("Time's up!", 'Score ' + solo.score + (rec ? ' — top 5! Enter your name:' : ''), rec);
     return;
   }
+  if (mode === 'rogue' && solo.over) {
+    ended = true; sfx('gameover');
+    const rec = qualifies('rogue', solo.score) ? { mode: 'rogue', value: solo.score } : null;
+    showOver('Run over', 'Reached round ' + rogue.round + ' · ' + solo.lines + ' lines · score ' + solo.score + (rec ? ' — top 5! Enter your name:' : ''), rec);
+    return;
+  }
   if (solo.over) {
     ended = true; sfx('gameover');
     const rec = HAS_LB.has(mode) && qualifies(mode, solo.score) ? { mode, value: solo.score } : null;

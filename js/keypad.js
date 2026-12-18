@@ -15,6 +15,8 @@ function loadKeypadPos() {
   try { const o = JSON.parse(store.get(KEYPAD_KEY) || '{}'); return { x: Number.isFinite(o.x) ? o.x : null, y: Number.isFinite(o.y) ? o.y : null }; } catch (e) { return { x: null, y: null }; }
 }
 function keypadLabel(action, pad) {   // the key you actually press for this action (a letter first, so WASD shows as W A S D)
+  const coop = mode === 'coop' ? (pad === '2' ? COOP_P2 : COOP_P1) : null;
+  if (coop) return keyLabel(Object.keys(coop).find((k) => coop[k] === action));
   const list = pad === '2' ? { left: 'ArrowLeft', right: 'ArrowRight', rotate: 'ArrowUp', down: 'ArrowDown', drop: 'Enter', hold: '/' }
     : null;
   if (list) return keyLabel(list[action]);
@@ -60,7 +62,7 @@ function buildKeypad(pad) {
       e.preventDefault();
       const id = 'kp' + pad + ':' + a;
       if (typeof haptic === 'function') haptic(8);
-      press(id, pad === '2' ? g2 : g1, a);
+      press(id, pad === '2' && mode !== 'coop' ? g2 : g1, a, Number(pad));
       keypadDown(id, pad, a);
       try { b.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
     });
@@ -91,7 +93,8 @@ function layoutKeypad() {
   ['1', '2'].forEach((pad) => {
     const box = kpBoxes[pad]; if (!box) return;
     const second = pad === '2';
-    const show = !!settings.keypad && !viewClassic && (!second || mode === 'versus');
+    const show = !!settings.keypad && !viewClassic && (!second || mode === 'versus' || mode === 'coop');
+    box.classList.toggle('turn', mode === 'coop' && coopTurn() === (second ? 2 : 1));
     box.classList.toggle('hidden', !show);
     box.style.setProperty('--kp', String(scale));
     const x = kpPos.x, y = kpPos.y;

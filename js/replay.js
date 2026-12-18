@@ -11,6 +11,7 @@ let replayPos = 0;
 
 function beginRecording(opts) {
   if (replaying) return;       // watching a replay: startMode was called by the replay itself
+  if (mode === 'rogue') { recording = null; return; }   // the boosts you pick happen between steps, so a run cannot be replayed
   recording = {
     mode, s1: runSeeds.s1, s2: runSeeds.s2, ai: aiLevel,
     puzzle: mode === 'puzzle' ? (customPuzzle ? encodePuzzle(customPuzzle) : null) : null,

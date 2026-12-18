@@ -249,3 +249,24 @@ body.kpon #touch { min-height: 0; }
 body.rm .kpcap { transition: none; }
 @media (hover: none) and (pointer: coarse), (max-width: 760px) { .kp { width: calc(250px * var(--kp)); } .kpcap { height: calc(62px * var(--kp)); } }
 @media print { .kp { display: none; } }
+.calendar { display: flex; gap: 3px; margin: 6px 0 12px; }
+.calcol { display: flex; flex-direction: column; gap: 3px; }
+.calday { display: block; width: 14px; height: 14px; border-radius: 3px; background: rgba(255, 255, 255, 0.1); }
+.calday.played { background: var(--accent, #6cf); box-shadow: 0 0 6px var(--accent, #6cf); }
+.calday.today { outline: 2px solid currentColor; outline-offset: 1px; }
+.calday.future { opacity: 0.25; }
+
+/* seasonal falling things (snow, bats). Behind the game, never in the way of clicks. */
+#seasonLayer { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: -1; }
+.flake { position: absolute; top: -30px; opacity: 0.75; animation: seasonfall linear infinite; }
+body.season-halloween .flake { animation-name: seasonfloat; opacity: 0.55; }
+@keyframes seasonfall { to { transform: translateY(110vh) translateX(40px) rotate(180deg); } }
+@keyframes seasonfloat { 0% { transform: translate(0, 105vh); } 100% { transform: translate(60px, -10vh) rotate(20deg); } }
+body.rm #seasonLayer, body.rm .flake { display: none; }
+@media (prefers-reduced-motion: reduce) { .flake { display: none; } }
+.rogue { display: grid; gap: 8px; margin: 10px 0; }
+.rogue button { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; padding: 10px 14px; border-radius: 12px; cursor: pointer; color: inherit; border: 1px solid rgba(255,255,255,.3); background: rgba(255,255,255,.08); font: inherit; }
+.rogue button:hover, .rogue button:focus-visible { background: var(--accent, #6cf); color: #04101f; }
+.rogue button.risky { border-color: #ff9d5c; }
+.kp.turn { box-shadow: 0 0 18px var(--accent, #6cf); border-color: var(--accent, #6cf); }
+.kp:not(.turn) .kpcap { opacity: 0.85; }

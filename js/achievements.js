@@ -31,6 +31,9 @@ const ACHIEVEMENTS = [
   { id: 'trainer10', name: 'In sync', desc: 'Match the computer 10 times in a row in Trainer.', when: 'live', test: (c) => !!c.g.trainer && c.g.trainer.best >= 10 },
   { id: 'gauntlet', name: 'Gauntlet champion', desc: 'Win the Gauntlet: beat Easy, Medium and Hard in a row.', when: 'end', test: () => gauntletWon },
   { id: 'campaign', name: 'Campaign complete', desc: 'Clear all 12 campaign stages.', when: 'end', test: () => typeof stagesCleared === 'function' && stagesCleared() >= STAGES.length },
+  { id: 'streak3', name: 'Warming up', desc: 'Play three days in a row.', when: 'end', test: (c) => streakInfo(c.stats.days || []).current >= 3 },
+  { id: 'streak7', name: 'Week streak', desc: 'Play seven days in a row.', when: 'end', test: (c) => streakInfo(c.stats.days || []).current >= 7 },
+  { id: 'streak30', name: 'Monthly habit', desc: 'Play thirty days in a row.', when: 'end', test: (c) => streakInfo(c.stats.days || []).current >= 30 },
   { id: 'daily', name: 'Daily habit', desc: 'Finish a Daily Challenge.', when: 'end', test: (c) => c.info.mode === 'daily' && c.info.won },
 ];
 

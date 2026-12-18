@@ -56,6 +56,7 @@ function renderSettings() {
   $('setKpSize').value = settings.keypadSize;
   $('setHaptics').textContent = 'Vibrate on touch: ' + (settings.haptics ? 'on' : 'off');
   $('setRumble').textContent = 'Gamepad rumble: ' + (settings.rumble ? 'on' : 'off');
+  $('setSeason').textContent = 'Seasonal extras: ' + (settings.seasonal ? 'on' : 'off');
   $('setMotion').textContent = 'Reduce motion: ' + (settings.reduceMotion ? 'on' : 'off');
   $('setSwipe').textContent = 'Swipe controls: ' + (settings.swipe ? 'on' : 'off');
   Array.from($('packBtns').children).forEach((b) => b.classList.toggle('primary', b.dataset.pack === settings.soundPack));

@@ -260,3 +260,17 @@ body[data-theme="chalk"] { --accent: #f5f5dc; } body[data-theme="contrast"] { --
 body[data-theme="paper"] .kp, body[data-theme="candy"] .kp, body[data-theme="notebook"] .kp, body[data-theme="newsprint"] .kp, body[data-theme="sticky"] .kp { background: rgba(255, 255, 255, 0.75); color: #222; }
 body[data-theme="gameboy"] .kpcap.on { color: #0f380f; } body[data-theme="contrast"] .kp { background: #000; border: 3px solid #fff; } body[data-theme="contrast"] .kpcap { border: 2px solid #fff; background: #000; color: #fff; }
 body[data-theme="contrast"] .kpcap.on { background: #ffee00; color: #000; }
+
+/* ---- Festive (green and red) and Spooky (orange and purple) ---- */
+body[data-theme="festive"] { --I: #7cf5c1; --O: #ffe27a; --T: #ff5a5a; --S: #36c46b; --Z: #e8333f; --J: #4fa3ff; --L: #ffb347; --G: #9fb8a8; --accent: #ff4d5a; color: #fff4e8; background: radial-gradient(circle at 50% 10%, #1d5a3a, #0c2a1c 70%); }
+body[data-theme="festive"] #app { background: rgba(10, 40, 26, 0.7); border: 2px solid #d63a45; box-shadow: 0 0 40px rgba(214, 58, 69, 0.35); }
+body[data-theme="festive"] .board, body[data-theme="festive"] .mini { background: #0a1f15; border: 2px solid #2fae62; box-shadow: 0 0 20px rgba(47, 174, 98, 0.4); }
+body[data-theme="festive"] h1 { background: linear-gradient(90deg, #ff5a5a, #fff, #36c46b); -webkit-background-clip: text; background-clip: text; }
+body[data-theme="festive"] .pills button.active { background: #d63a45; color: #fff; }
+body[data-theme="festive"] #over, body[data-theme="festive"] #help, body[data-theme="festive"] .mpanel { background: #0d2c1d; color: #fff4e8; border: 1px solid #d63a45; }
+body[data-theme="spooky"] { --I: #9cf06a; --O: #ffb02e; --T: #b45cff; --S: #6ae0a0; --Z: #ff5a2e; --J: #7a6cff; --L: #ff8a1f; --G: #8a7a99; --accent: #ff8a1f; color: #f3e6ff; background: radial-gradient(circle at 50% 15%, #3a1458, #12061f 70%); }
+body[data-theme="spooky"] #app { background: rgba(24, 8, 40, 0.72); border: 2px solid #ff8a1f; box-shadow: 0 0 40px rgba(255, 138, 31, 0.35); }
+body[data-theme="spooky"] .board, body[data-theme="spooky"] .mini { background: #0d0418; border: 2px solid #8b3dff; box-shadow: 0 0 22px rgba(139, 61, 255, 0.5); }
+body[data-theme="spooky"] h1 { background: linear-gradient(90deg, #ff8a1f, #b45cff); -webkit-background-clip: text; background-clip: text; }
+body[data-theme="spooky"] .pills button.active { background: #ff8a1f; color: #1a0826; }
+body[data-theme="spooky"] #over, body[data-theme="spooky"] #help, body[data-theme="spooky"] .mpanel { background: #1a0826; color: #f3e6ff; border: 1px solid #ff8a1f; }
