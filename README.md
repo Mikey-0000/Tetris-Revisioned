@@ -49,7 +49,7 @@ Double-click `index.html` (or `dist/tetris.html`, the single-file build). Or ser
 - **Strict networks**: Online 2P has an *Advanced* box in its panel for your own TURN relay.
 
 ## Publish
-Everything for hosting in the cloud (GitHub Pages, Cloudflare, Netlify, Vercel, Docker) is in `docs/DEPLOY.md`.
+Cloudflare is the main cloud route (also GitHub Pages, Netlify, Vercel, Docker): see `docs/DEPLOY.md`.
 
 Nothing here uploads anything by itself. To publish under your own account:
 - **GitHub Pages**: push this folder to a repository, then Settings > Pages > Source = GitHub Actions. `.github/workflows/pages.yml` lints, tests, builds and deploys `site/`. The site is an installable app (PWA) and works offline.
