@@ -52,6 +52,10 @@ function renderSettings() {
   $('setNext').value = settings.nextCount; $('setNextV').textContent = settings.nextCount;
   $('setBag').textContent = 'Bag viewer: ' + (settings.bagView ? 'on' : 'off');
   $('setCb').textContent = 'Colorblind patterns: ' + (settings.colorblind ? 'on' : 'off');
+  $('setKeypad').textContent = 'Key pad: ' + (settings.keypad ? 'on' : 'off');
+  $('setKpSize').value = settings.keypadSize;
+  $('setHaptics').textContent = 'Vibrate on touch: ' + (settings.haptics ? 'on' : 'off');
+  $('setRumble').textContent = 'Gamepad rumble: ' + (settings.rumble ? 'on' : 'off');
   $('setMotion').textContent = 'Reduce motion: ' + (settings.reduceMotion ? 'on' : 'off');
   $('setSwipe').textContent = 'Swipe controls: ' + (settings.swipe ? 'on' : 'off');
   Array.from($('packBtns').children).forEach((b) => b.classList.toggle('primary', b.dataset.pack === settings.soundPack));
@@ -69,6 +73,8 @@ PANEL_HOOKS.settings = () => { $('bindMsg').textContent = ''; renderSettings(); 
 function applyDisplaySettings() {   // settings that change how the page looks
   document.body.classList.toggle('cb', !!settings.colorblind);
   document.body.classList.toggle('rm', !!settings.reduceMotion);
+  document.body.classList.toggle('kpon', !!settings.keypad);
+  if (typeof refreshKeypad === 'function') refreshKeypad();
 }
 function bindMenu() {
   $('mResume').addEventListener('click', resume);

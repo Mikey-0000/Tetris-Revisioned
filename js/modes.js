@@ -57,6 +57,7 @@ function startMode(m, opts) {
   appEl.classList.toggle('paused', false);
   modeButtons.forEach((b) => b.classList.toggle('active', b.dataset.mode === m));
   renderKeys(m === 'versus');
+  if (typeof refreshKeypad === 'function') refreshKeypad();
   refreshLB();
   active().forEach((g) => g.render(mode));
 }

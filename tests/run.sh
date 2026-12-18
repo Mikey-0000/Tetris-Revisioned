@@ -15,6 +15,7 @@ echo "== qol";      node tests/qol.test.js
 echo "== weekly";   node tests/weekly.test.js
 echo "== highlight"; node tests/highlight.test.js
 echo "== lang";      node tests/lang.test.js
+echo "== keypad";    node tests/keypad.test.js
 echo "== packs";    node tests/packs.test.js
 echo "== social";   node tests/social.test.js
 echo "== worker";   node tests/worker.test.js 2>/dev/null

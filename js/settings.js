@@ -9,10 +9,10 @@ const DEFAULT_KEYS = {
 };
 // keys the game itself uses (pause, restart, mute, help, theme, music, next/previous puzzle) can't be rebound
 const RESERVED_KEYS = new Set(['p', 'r', 'm', 'h', 't', 'u', 'n', 'b', '?', 'Escape', 'Tab', 'Backspace', 'Delete']);
-const SETTING_LIMITS = { das: [50, 400], arr: [5, 120], sds: [5, 120], volume: [0, 100], nextCount: [1, 5] };
+const SETTING_LIMITS = { das: [50, 400], arr: [5, 120], sds: [5, 120], volume: [0, 100], nextCount: [1, 5], keypadSize: [60, 160] };
 const SOUND_PACKS = ['synth', 'chiptune', 'piano', 'arcade'];
-const SETTING_BOOLS = ['music', 'bagView', 'colorblind', 'swipe', 'reduceMotion'];   // on/off settings
-const SETTING_DEFAULTS = { das: 170, arr: 40, sds: 40, volume: 60, music: true, nextCount: 3, bagView: false, colorblind: false, swipe: true, reduceMotion: false, soundPack: 'synth' };
+const SETTING_BOOLS = ['music', 'bagView', 'colorblind', 'swipe', 'reduceMotion', 'keypad', 'haptics', 'rumble'];   // on/off settings
+const SETTING_DEFAULTS = { das: 170, arr: 40, sds: 40, volume: 60, music: true, nextCount: 3, bagView: false, colorblind: false, swipe: true, reduceMotion: false, keypad: true, keypadSize: 100, haptics: true, rumble: true, soundPack: 'synth' };
 
 const normKey = (k) => (k.length === 1 ? k.toLowerCase() : k);
 const KEY_NAMES = { ' ': 'Space', ArrowLeft: '←', ArrowRight: '→', ArrowUp: '↑', ArrowDown: '↓', Enter: 'Enter', Shift: 'Shift', Control: 'Ctrl', Alt: 'Alt' };

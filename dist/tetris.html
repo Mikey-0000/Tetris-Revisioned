@@ -442,6 +442,13 @@ body[data-theme="mine"] h1 { background: linear-gradient(90deg, var(--my-I), var
 body[data-theme="mine"] .pills button { color: var(--my-text); border-color: color-mix(in srgb, var(--my-accent) 60%, transparent); }
 body[data-theme="mine"] .pills button.active { background: var(--my-accent); color: var(--my-bg); }
 body[data-theme="mine"] #over, body[data-theme="mine"] #help, body[data-theme="mine"] .mpanel { background: color-mix(in srgb, var(--my-bg) 92%, black); color: var(--my-text); border: 1px solid var(--my-accent); }
+body[data-theme="neon"] { --accent: #35e0ff; } body[data-theme="aero"] { --accent: #6fc3ff; } body[data-theme="gameboy"] { --accent: #8bac0f; } body[data-theme="sunset"] { --accent: #ff9d5c; }
+body[data-theme="ocean"] { --accent: #5ee6d1; } body[data-theme="matrix"] { --accent: #2dff6a; } body[data-theme="candy"] { --accent: #ff7fb8; } body[data-theme="paper"] { --accent: #c8553d; }
+body[data-theme="blueprint"] { --accent: #bfe3ff; } body[data-theme="notebook"] { --accent: #4a78d0; } body[data-theme="newsprint"] { --accent: #888; } body[data-theme="sticky"] { --accent: #ffcf33; }
+body[data-theme="chalk"] { --accent: #f5f5dc; } body[data-theme="contrast"] { --accent: #ffee00; } body[data-theme="mine"] { --accent: var(--my-accent); }
+body[data-theme="paper"] .kp, body[data-theme="candy"] .kp, body[data-theme="notebook"] .kp, body[data-theme="newsprint"] .kp, body[data-theme="sticky"] .kp { background: rgba(255, 255, 255, 0.75); color: #222; }
+body[data-theme="gameboy"] .kpcap.on { color: #0f380f; } body[data-theme="contrast"] .kp { background: #000; border: 3px solid #fff; } body[data-theme="contrast"] .kpcap { border: 2px solid #fff; background: #000; color: #fff; }
+body[data-theme="contrast"] .kpcap.on { background: #ffee00; color: #000; }
 </style>
 <style>
 /* layout.css: page layout, cards, floating background, view switcher, responsive rules. Loaded last. */
@@ -674,6 +681,27 @@ body[data-theme="chalk"] .spark { border-radius: 50%; background: rgba(255,255,2
 @media (prefers-reduced-motion: reduce) { .board.shake, .toast.show, .big.show, .combo.pop, .flash { animation: none !important; } .cell.flash { animation: none !important; } }
 body.rm .board.shake, body.rm .toast.show, body.rm .big.show, body.rm .combo.pop, body.rm .flash, body.rm .cell.flash, body.rm .spark, body.rm .fp { animation: none !important; }
 body.rm .spark, body.rm .flash { display: none !important; }
+
+/* ---- the live key pad: caps light up when the key is used ---- */
+.kp { position: fixed; z-index: 30; --kp: 1; width: calc(214px * var(--kp)); padding: calc(6px * var(--kp)); border-radius: calc(16px * var(--kp));
+    background: rgba(10, 14, 30, 0.7); border: 1px solid rgba(255, 255, 255, 0.22); backdrop-filter: blur(6px);
+    user-select: none; -webkit-user-select: none; touch-action: none; }
+.kpgrip { font-size: calc(10px * var(--kp)); letter-spacing: 0.14em; text-align: center; opacity: 0.6; cursor: grab; padding-bottom: calc(4px * var(--kp)); }
+.kpgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: calc(6px * var(--kp)); }
+.kpcap { position: relative; height: calc(54px * var(--kp)); border-radius: calc(12px * var(--kp)); color: inherit; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0;
+    border: 1px solid rgba(255, 255, 255, 0.35); background: rgba(255, 255, 255, 0.1); box-shadow: 0 calc(3px * var(--kp)) 0 rgba(0, 0, 0, 0.35);
+    transition: transform 70ms, background 70ms, box-shadow 70ms; touch-action: none; font: inherit; padding: 0; }
+.kpico { font-size: calc(18px * var(--kp)); line-height: 1; }
+.kplab { font-size: calc(11px * var(--kp)); font-weight: 700; opacity: 0.85; line-height: 1.2; }
+.kpcap.on { transform: translateY(calc(3px * var(--kp))); box-shadow: 0 0 calc(18px * var(--kp)) var(--accent, #6cf), inset 0 0 calc(10px * var(--kp)) rgba(255, 255, 255, 0.4);
+    background: var(--accent, #6cf); color: #04101f; border-color: #fff; }
+.kp-rotate { grid-column: 2; grid-row: 1; } .kp-left { grid-column: 1; grid-row: 2; } .kp-down { grid-column: 2; grid-row: 2; } .kp-right { grid-column: 3; grid-row: 2; }
+.kp-hold { grid-column: 1; grid-row: 1; } .kp-drop { grid-column: 3; grid-row: 1; }
+body.kpon #touch button:not([data-act="pause"]) { display: none; }
+body.kpon #touch { min-height: 0; }
+body.rm .kpcap { transition: none; }
+@media (hover: none) and (pointer: coarse), (max-width: 760px) { .kp { width: calc(250px * var(--kp)); } .kpcap { height: calc(62px * var(--kp)); } }
+@media print { .kp { display: none; } }
 </style>
 </head>
 <body data-theme="neon">
@@ -783,6 +811,7 @@ body.rm .spark, body.rm .flash { display: none !important; }
     <h3>Display</h3>
     <label class="slider"><span>Next pieces shown</span><input id="setNext" type="range" min="1" max="5" step="1"><b id="setNextV"></b></label>
     <div class="mbtns tight"><button id="setBag">Bag viewer: off</button><button id="setCb">Colorblind patterns: off</button><label class="note">Language <select id="setLang" aria-label="Language"></select></label><button id="setSwipe">Swipe controls: on</button><button id="setMotion">Reduce motion: off</button></div>
+    <div class="mbtns tight"><button id="setKeypad">Key pad: on</button><label class="note">Size <input id="setKpSize" type="range" min="60" max="160" value="100" aria-label="Key pad size"></label><button id="setKpReset">Reset key pad position</button><button id="setHaptics">Vibrate on touch: on</button><button id="setRumble">Gamepad rumble: on</button></div>
     <h3>Sound pack</h3>
     <div class="mbtns tight" id="packBtns"></div>
     <h3>Sound</h3>
@@ -2208,10 +2237,10 @@ const DEFAULT_KEYS = {
 };
 // keys the game itself uses (pause, restart, mute, help, theme, music, next/previous puzzle) can't be rebound
 const RESERVED_KEYS = new Set(['p', 'r', 'm', 'h', 't', 'u', 'n', 'b', '?', 'Escape', 'Tab', 'Backspace', 'Delete']);
-const SETTING_LIMITS = { das: [50, 400], arr: [5, 120], sds: [5, 120], volume: [0, 100], nextCount: [1, 5] };
+const SETTING_LIMITS = { das: [50, 400], arr: [5, 120], sds: [5, 120], volume: [0, 100], nextCount: [1, 5], keypadSize: [60, 160] };
 const SOUND_PACKS = ['synth', 'chiptune', 'piano', 'arcade'];
-const SETTING_BOOLS = ['music', 'bagView', 'colorblind', 'swipe', 'reduceMotion'];   // on/off settings
-const SETTING_DEFAULTS = { das: 170, arr: 40, sds: 40, volume: 60, music: true, nextCount: 3, bagView: false, colorblind: false, swipe: true, reduceMotion: false, soundPack: 'synth' };
+const SETTING_BOOLS = ['music', 'bagView', 'colorblind', 'swipe', 'reduceMotion', 'keypad', 'haptics', 'rumble'];   // on/off settings
+const SETTING_DEFAULTS = { das: 170, arr: 40, sds: 40, volume: 60, music: true, nextCount: 3, bagView: false, colorblind: false, swipe: true, reduceMotion: false, keypad: true, keypadSize: 100, haptics: true, rumble: true, soundPack: 'synth' };
 
 const normKey = (k) => (k.length === 1 ? k.toLowerCase() : k);
 const KEY_NAMES = { ' ': 'Space', ArrowLeft: '←', ArrowRight: '→', ArrowUp: '↑', ArrowDown: '↓', Enter: 'Enter', Shift: 'Shift', Control: 'Ctrl', Alt: 'Alt' };
@@ -2372,28 +2401,32 @@ const P1_KEYS = { a: 'left', d: 'right', w: 'rotate', s: 'down', ' ': 'drop', q:
 const P2_KEYS = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'rotate', ArrowDown: 'down', Enter: 'drop', '/': 'hold' };
 const REPEATING = new Set(['left', 'right', 'down']);   // actions that repeat while the key is held
 
+let pressing = false;     // true while press() is calling perform(), so the cap stays lit for as long as the key is held
 const held = {};        // key id -> { game, name, t }  (t = ms until the next repeat)
 let capture = null;     // while rebinding in Settings: { action, slot }
 
 function perform(game, name) {
+  if (typeof keypadFlash === 'function' && !pressing) keypadFlash(game === g2 && mode === 'versus' ? '2' : '1', name);   // swipes, touch and anything else blink the cap
   if (paused || helpOpen || menuOpen || ended || replaying) return false;
   if (mode === 'online') return netLocal(name);   // online: your keys are sent, and played a few steps later on both screens
   if (typeof recordInput === 'function') recordInput(game, name);
+  if (name === 'drop' && typeof rumble === 'function') rumble(0.4, 50);
   return game.act(name);
 }
 
-function releaseAll() { for (const id of Object.keys(held)) delete held[id]; }
+function releaseAll() { for (const id of Object.keys(held)) delete held[id]; if (typeof keypadClear === 'function') keypadClear(); }
 
 // start holding: do the action now, and keep repeating it (after the delay) until released
 function press(id, game, name) {
-  perform(game, name);
+  pressing = true; perform(game, name); pressing = false;
+  if (typeof keypadDown === 'function' && !id.startsWith('kp')) keypadDown(id, game === g2 && mode === 'versus' ? '2' : '1', name);
   if (!REPEATING.has(name)) return;
   if (name === 'left' || name === 'right') {   // the newest direction wins
     for (const [k, h] of Object.entries(held)) if (h.game === game && (h.name === 'left' || h.name === 'right') && h.name !== name) delete held[k];
   }
   held[id] = { game, name, t: settings.das };
 }
-function release(id) { delete held[id]; }
+function release(id) { delete held[id]; if (typeof keypadUp === 'function') keypadUp(id); }
 
 // called once per game step with the step length in ms
 function advanceHeld(dt) {
@@ -2538,6 +2571,10 @@ function renderSettings() {
   $('setNext').value = settings.nextCount; $('setNextV').textContent = settings.nextCount;
   $('setBag').textContent = 'Bag viewer: ' + (settings.bagView ? 'on' : 'off');
   $('setCb').textContent = 'Colorblind patterns: ' + (settings.colorblind ? 'on' : 'off');
+  $('setKeypad').textContent = 'Key pad: ' + (settings.keypad ? 'on' : 'off');
+  $('setKpSize').value = settings.keypadSize;
+  $('setHaptics').textContent = 'Vibrate on touch: ' + (settings.haptics ? 'on' : 'off');
+  $('setRumble').textContent = 'Gamepad rumble: ' + (settings.rumble ? 'on' : 'off');
   $('setMotion').textContent = 'Reduce motion: ' + (settings.reduceMotion ? 'on' : 'off');
   $('setSwipe').textContent = 'Swipe controls: ' + (settings.swipe ? 'on' : 'off');
   Array.from($('packBtns').children).forEach((b) => b.classList.toggle('primary', b.dataset.pack === settings.soundPack));
@@ -2555,6 +2592,8 @@ PANEL_HOOKS.settings = () => { $('bindMsg').textContent = ''; renderSettings(); 
 function applyDisplaySettings() {   // settings that change how the page looks
   document.body.classList.toggle('cb', !!settings.colorblind);
   document.body.classList.toggle('rm', !!settings.reduceMotion);
+  document.body.classList.toggle('kpon', !!settings.keypad);
+  if (typeof refreshKeypad === 'function') refreshKeypad();
 }
 function bindMenu() {
   $('mResume').addEventListener('click', resume);
@@ -3726,6 +3765,132 @@ function bindLang() {
 }
 </script>
 <script>
+// keypad.js: an on-screen key pad that LIGHTS UP whenever you use a key (keyboard, gamepad, touch or mouse), and can be used as a control.
+// It shows your real key bindings (WASD, arrows...). Drag it by its handle, make it bigger or smaller in Settings.
+// Needs: input.js (press, release, perform), settings.js (settings, keyMap, keyLabel), main.js state.
+const KEYPAD_KEY = 'tetris-keypad';
+const KEYPAD_ACTIONS = ['rotate', 'left', 'down', 'right', 'drop', 'hold'];
+const KEYPAD_ICON = { rotate: '⟳', left: '◀', down: '▼', right: '▶', drop: '⤓', hold: '⇄' };
+const KEYPAD_FLASH_MS = 110;
+const kpLit = {};                       // pad id ('1' or '2') -> { action: how many things hold it down }
+const kpById = {};                      // key/pad id -> { pad, action }  (so releasing a key unlights the right cap)
+const kpBoxes = {};                     // pad id -> the element
+const kpCaps = {};                      // pad id -> { action: element }
+let kpPos = loadKeypadPos();
+
+function loadKeypadPos() {
+  try { const o = JSON.parse(store.get(KEYPAD_KEY) || '{}'); return { x: Number.isFinite(o.x) ? o.x : null, y: Number.isFinite(o.y) ? o.y : null }; } catch (e) { return { x: null, y: null }; }
+}
+function keypadLabel(action, pad) {   // the key you actually press for this action (a letter first, so WASD shows as W A S D)
+  const list = pad === '2' ? { left: 'ArrowLeft', right: 'ArrowRight', rotate: 'ArrowUp', down: 'ArrowDown', drop: 'Enter', hold: '/' }
+    : null;
+  if (list) return keyLabel(list[action]);
+  const slots = (settings.keys && settings.keys[action]) || [];
+  const k = slots.find((s) => s && s.length === 1 && s !== ' ') || slots.find((s) => s) || '';
+  return keyLabel(k);
+}
+function keypadSet(pad, action, on) {   // light or unlight a cap (counts, so two keys for one action don't fight)
+  const m = kpLit[pad] || (kpLit[pad] = {});
+  m[action] = Math.max(0, (m[action] || 0) + (on ? 1 : -1));
+  const cap = kpCaps[pad] && kpCaps[pad][action];
+  if (cap) cap.classList.toggle('on', m[action] > 0);
+}
+function keypadDown(id, pad, action) {   // a key/button went down
+  if (!(action in KEYPAD_ICON)) return;
+  keypadUp(id);
+  kpById[id] = { pad, action };
+  keypadSet(pad, action, true);
+}
+function keypadUp(id) {
+  const h = kpById[id]; if (!h) return;
+  delete kpById[id];
+  keypadSet(h.pad, h.action, false);
+}
+function keypadFlash(pad, action) {      // a short blink (swipes, or anything with no key held)
+  if (!(action in KEYPAD_ICON)) return;
+  keypadSet(pad, action, true);
+  setTimeout(() => keypadSet(pad, action, false), KEYPAD_FLASH_MS);
+}
+function keypadClear() { Object.keys(kpById).forEach(keypadUp); }
+
+function buildKeypad(pad) {
+  const box = el('div', 'kp'); box.id = 'keypad' + pad;
+  const grip = el('div', 'kpgrip', pad === '2' ? '⠿ PLAYER 2' : '⠿ KEYS'); grip.setAttribute('aria-hidden', 'true'); box.appendChild(grip);
+  const grid = el('div', 'kpgrid'); box.appendChild(grid);
+  kpCaps[pad] = {};
+  KEYPAD_ACTIONS.forEach((a) => {
+    const b = el('button', 'kpcap kp-' + a); b.type = 'button'; b.dataset.kpAct = a;
+    b.appendChild(el('span', 'kpico', KEYPAD_ICON[a])); b.appendChild(el('span', 'kplab'));
+    b.setAttribute('aria-label', { rotate: 'Rotate', left: 'Move left', down: 'Soft drop', right: 'Move right', drop: 'Hard drop', hold: 'Hold' }[a]);
+    // as a control: press and hold works like the real key (repeat included)
+    b.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      const id = 'kp' + pad + ':' + a;
+      if (typeof haptic === 'function') haptic(8);
+      press(id, pad === '2' ? g2 : g1, a);
+      keypadDown(id, pad, a);
+      try { b.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+    });
+    const up = () => { release('kp' + pad + ':' + a); keypadUp('kp' + pad + ':' + a); };
+    b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up); b.addEventListener('lostpointercapture', up);
+    grid.appendChild(b); kpCaps[pad][a] = b;
+  });
+  // drag by the handle; the position is remembered
+  grip.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    const r = box.getBoundingClientRect(), dx = e.clientX - r.left, dy = e.clientY - r.top;
+    const move = (ev) => { setKeypadPos(ev.clientX - dx, ev.clientY - dy, pad, false); };
+    const stop = () => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', stop); store.set(KEYPAD_KEY, JSON.stringify(kpPos)); };
+    window.addEventListener('pointermove', move); window.addEventListener('pointerup', stop);
+  });
+  document.body.appendChild(box); kpBoxes[pad] = box;
+  return box;
+}
+function setKeypadPos(x, y, pad, save) {   // keeps the pad on screen
+  const w = typeof window !== 'undefined' ? window.innerWidth : 1000, h = typeof window !== 'undefined' ? window.innerHeight : 800;
+  kpPos = { x: Math.max(0, Math.min(w - 60, Math.round(x))), y: Math.max(0, Math.min(h - 40, Math.round(y))) };
+  layoutKeypad();
+  if (save) store.set(KEYPAD_KEY, JSON.stringify(kpPos));
+}
+function resetKeypadPos() { kpPos = { x: null, y: null }; store.set(KEYPAD_KEY, '{}'); layoutKeypad(); }
+function layoutKeypad() {
+  const scale = (settings.keypadSize || 100) / 100;
+  ['1', '2'].forEach((pad) => {
+    const box = kpBoxes[pad]; if (!box) return;
+    const second = pad === '2';
+    const show = !!settings.keypad && !viewClassic && (!second || mode === 'versus');
+    box.classList.toggle('hidden', !show);
+    box.style.setProperty('--kp', String(scale));
+    const x = kpPos.x, y = kpPos.y;
+    if (x == null || y == null) { box.style.left = second ? '' : '12px'; box.style.right = second ? '12px' : ''; box.style.top = ''; box.style.bottom = '12px'; }
+    else { box.style.left = (second ? x + 230 * scale : x) + 'px'; box.style.right = ''; box.style.top = y + 'px'; box.style.bottom = ''; }
+    KEYPAD_ACTIONS.forEach((a) => { const c = kpCaps[pad][a]; if (c) c.querySelector('.kplab').textContent = keypadLabel(a, pad); });
+  });
+}
+function refreshKeypad() { if (kpBoxes['1']) layoutKeypad(); }
+
+// vibration for touch (phones) and rumble for gamepads
+function haptic(ms) { if (settings.haptics && typeof navigator !== 'undefined' && navigator.vibrate) { try { navigator.vibrate(ms); } catch (e) { /* ignore */ } } }
+function rumble(strong, ms) {
+  if (!settings.rumble || typeof navigator === 'undefined' || !navigator.getGamepads) return;
+  Array.from(navigator.getGamepads() || []).forEach((p) => {
+    const a = p && p.vibrationActuator;
+    if (a && a.playEffect) { try { a.playEffect('dual-rumble', { duration: ms, strongMagnitude: strong, weakMagnitude: strong / 2 }); } catch (e) { /* ignore */ } }
+  });
+}
+
+function bindKeypad() {
+  buildKeypad('1'); buildKeypad('2');
+  layoutKeypad();
+  if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('resize', layoutKeypad);
+  $('setKeypad').addEventListener('click', () => { setSetting('keypad', !settings.keypad); renderSettings(); });
+  $('setKpSize').addEventListener('input', (e) => { setSetting('keypadSize', e.target.value); layoutKeypad(); });
+  $('setKpReset').addEventListener('click', resetKeypadPos);
+  $('setHaptics').addEventListener('click', () => { setSetting('haptics', !settings.haptics); renderSettings(); haptic(30); });
+  $('setRumble').addEventListener('click', () => { setSetting('rumble', !settings.rumble); renderSettings(); rumble(0.8, 150); });
+}
+</script>
+<script>
 // backup.js: export everything the game saved in this browser (settings, stats, best runs, campaign...) to one file, and import it
 // on another device. The relay (TURN) password is NOT exported.
 // Needs: util.js (store), menu.js (PANEL_HOOKS).
@@ -4066,6 +4231,7 @@ function classicSource() {
 
 function setView(view) {
   viewClassic = view === 'classic';
+  if (typeof refreshKeypad === 'function') refreshKeypad();
   $('viewModern').classList.toggle('active', !viewClassic);
   $('viewClassic').classList.toggle('active', viewClassic);
   appEl.classList.toggle('hidden', viewClassic);
@@ -4201,6 +4367,7 @@ function startMode(m, opts) {
   appEl.classList.toggle('paused', false);
   modeButtons.forEach((b) => b.classList.toggle('active', b.dataset.mode === m));
   renderKeys(m === 'versus');
+  if (typeof refreshKeypad === 'function') refreshKeypad();
   refreshLB();
   active().forEach((g) => g.render(mode));
 }
@@ -4429,7 +4596,7 @@ function setTheme(name) {
 document.addEventListener('keydown', keydown);
 document.addEventListener('keyup', keyup);
 if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('blur', releaseAll);
-$('verNote').textContent = 'Version ' + VERSION + ' · made by Mikey-0000'; bindBackup(); bindLang(); bindTheme(); bindVs(); bindSeries(); bindCampaign(); bindSwipe(); bindDrills(); bindShare(); bindOnline(); bindNet();
+$('verNote').textContent = 'Version ' + VERSION + ' · made by Mikey-0000'; bindKeypad(); bindBackup(); bindLang(); bindTheme(); bindVs(); bindSeries(); bindCampaign(); bindSwipe(); bindDrills(); bindShare(); bindOnline(); bindNet();
 bindMenu(); bindStats(); bindReplay(); bindMaker(); bindRules();
 $('btnRules').addEventListener('click', (e) => { openPanel('rules'); e.currentTarget.blur(); });
 $('btnStats').addEventListener('click', (e) => { openPanel('stats'); e.currentTarget.blur(); });

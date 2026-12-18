@@ -4,28 +4,32 @@ const P1_KEYS = { a: 'left', d: 'right', w: 'rotate', s: 'down', ' ': 'drop', q:
 const P2_KEYS = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'rotate', ArrowDown: 'down', Enter: 'drop', '/': 'hold' };
 const REPEATING = new Set(['left', 'right', 'down']);   // actions that repeat while the key is held
 
+let pressing = false;     // true while press() is calling perform(), so the cap stays lit for as long as the key is held
 const held = {};        // key id -> { game, name, t }  (t = ms until the next repeat)
 let capture = null;     // while rebinding in Settings: { action, slot }
 
 function perform(game, name) {
+  if (typeof keypadFlash === 'function' && !pressing) keypadFlash(game === g2 && mode === 'versus' ? '2' : '1', name);   // swipes, touch and anything else blink the cap
   if (paused || helpOpen || menuOpen || ended || replaying) return false;
   if (mode === 'online') return netLocal(name);   // online: your keys are sent, and played a few steps later on both screens
   if (typeof recordInput === 'function') recordInput(game, name);
+  if (name === 'drop' && typeof rumble === 'function') rumble(0.4, 50);
   return game.act(name);
 }
 
-function releaseAll() { for (const id of Object.keys(held)) delete held[id]; }
+function releaseAll() { for (const id of Object.keys(held)) delete held[id]; if (typeof keypadClear === 'function') keypadClear(); }
 
 // start holding: do the action now, and keep repeating it (after the delay) until released
 function press(id, game, name) {
-  perform(game, name);
+  pressing = true; perform(game, name); pressing = false;
+  if (typeof keypadDown === 'function' && !id.startsWith('kp')) keypadDown(id, game === g2 && mode === 'versus' ? '2' : '1', name);
   if (!REPEATING.has(name)) return;
   if (name === 'left' || name === 'right') {   // the newest direction wins
     for (const [k, h] of Object.entries(held)) if (h.game === game && (h.name === 'left' || h.name === 'right') && h.name !== name) delete held[k];
   }
   held[id] = { game, name, t: settings.das };
 }
-function release(id) { delete held[id]; }
+function release(id) { delete held[id]; if (typeof keypadUp === 'function') keypadUp(id); }
 
 // called once per game step with the step length in ms
 function advanceHeld(dt) {

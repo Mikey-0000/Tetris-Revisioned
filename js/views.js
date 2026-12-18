@@ -12,6 +12,7 @@ function classicSource() {
 
 function setView(view) {
   viewClassic = view === 'classic';
+  if (typeof refreshKeypad === 'function') refreshKeypad();
   $('viewModern').classList.toggle('active', !viewClassic);
   $('viewClassic').classList.toggle('active', viewClassic);
   appEl.classList.toggle('hidden', viewClassic);

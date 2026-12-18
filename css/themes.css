@@ -253,3 +253,10 @@ body[data-theme="mine"] h1 { background: linear-gradient(90deg, var(--my-I), var
 body[data-theme="mine"] .pills button { color: var(--my-text); border-color: color-mix(in srgb, var(--my-accent) 60%, transparent); }
 body[data-theme="mine"] .pills button.active { background: var(--my-accent); color: var(--my-bg); }
 body[data-theme="mine"] #over, body[data-theme="mine"] #help, body[data-theme="mine"] .mpanel { background: color-mix(in srgb, var(--my-bg) 92%, black); color: var(--my-text); border: 1px solid var(--my-accent); }
+body[data-theme="neon"] { --accent: #35e0ff; } body[data-theme="aero"] { --accent: #6fc3ff; } body[data-theme="gameboy"] { --accent: #8bac0f; } body[data-theme="sunset"] { --accent: #ff9d5c; }
+body[data-theme="ocean"] { --accent: #5ee6d1; } body[data-theme="matrix"] { --accent: #2dff6a; } body[data-theme="candy"] { --accent: #ff7fb8; } body[data-theme="paper"] { --accent: #c8553d; }
+body[data-theme="blueprint"] { --accent: #bfe3ff; } body[data-theme="notebook"] { --accent: #4a78d0; } body[data-theme="newsprint"] { --accent: #888; } body[data-theme="sticky"] { --accent: #ffcf33; }
+body[data-theme="chalk"] { --accent: #f5f5dc; } body[data-theme="contrast"] { --accent: #ffee00; } body[data-theme="mine"] { --accent: var(--my-accent); }
+body[data-theme="paper"] .kp, body[data-theme="candy"] .kp, body[data-theme="notebook"] .kp, body[data-theme="newsprint"] .kp, body[data-theme="sticky"] .kp { background: rgba(255, 255, 255, 0.75); color: #222; }
+body[data-theme="gameboy"] .kpcap.on { color: #0f380f; } body[data-theme="contrast"] .kp { background: #000; border: 3px solid #fff; } body[data-theme="contrast"] .kpcap { border: 2px solid #fff; background: #000; color: #fff; }
+body[data-theme="contrast"] .kpcap.on { background: #ffee00; color: #000; }
