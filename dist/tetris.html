@@ -749,6 +749,8 @@ body.rm #seasonLayer, body.rm .flake { display: none; }
 
 /* ---------- desktop: fit the window. The panel never grows taller than the screen; the side columns scroll inside it. ---------- */
 @media (min-width: 1181px) and (hover: hover) {
+    :root { --cell: clamp(14px, calc((100vh - 160px) / 20), 44px); }
+    body.versus { --cell: clamp(14px, min(calc((100vh - 160px) / 20), calc((100vw - 640px) / 27.5)), 44px); }
     body { place-items: start center; height: 100vh; min-height: 0; padding: 56px 12px 12px; overflow: hidden; }
     #app { max-height: calc(100vh - 68px); padding: 20px 24px; }
     #app > aside { min-height: 0; overflow-y: auto; overflow-x: hidden; scrollbar-width: thin; padding-right: 4px; }
