@@ -1021,6 +1021,19 @@ body.rm #seasonLayer, body.rm .flake { display: none; }
       <div class="mbtns tight"><button id="iceSave">Save relay</button></div>
     </details>
     <p id="netStatus" class="note"></p>
+    <h3>Spectators</h3>
+    <p class="note">Friends can watch your match live (read-only). Connect with your opponent first, then add each spectator the same way: send them a code, paste back their reply. Up to 6.</p>
+    <div class="mbtns tight"><button id="specAdd">Add a spectator</button><span id="specCount" class="note">Nobody is watching yet.</span></div>
+    <div id="specHostBox" class="hidden">
+      <textarea id="specOffer" class="codebox" rows="2" readonly aria-label="Spectator code"></textarea><button id="specCopyOffer">Copy code</button>
+      <textarea id="specAnswerIn" class="codebox" rows="2" placeholder="Paste the spectator's reply here" aria-label="Spectator reply"></textarea><button id="specConnect">Connect spectator</button>
+    </div>
+    <p id="specMsg" class="note"></p>
+    <h3>Watch a friend's match</h3>
+    <textarea id="specJoinIn" class="codebox" rows="2" placeholder="Paste the code the host sent you" aria-label="Spectator code from the host"></textarea>
+    <div class="mbtns tight"><button id="specJoin">Make my reply</button></div>
+    <textarea id="specReply" class="codebox" rows="2" readonly aria-label="Your reply code"></textarea>
+    <p id="specJoinMsg" class="note"></p>
     <div class="mbtns"><button id="netClose">Close</button></div>
   </div>
   <div class="mpanel" id="panel-online" role="dialog" aria-modal="true" aria-label="Online scores">
@@ -1151,7 +1164,7 @@ const SPRINT_GOAL = 40, ULTRA_MS = 120000;
 const QUEUE_LEN = 5;                                  // pieces drawn ahead (the "Next" setting only decides how many are shown)
 const FLIP_MS = 12000, BLITZ_PHASE_MS = 30000, BLITZ_MS = 180000, INVIS_MS = 1600, CHEESE_ROWS = 10;
 const TIME_LIMIT = { ultra: ULTRA_MS, daily: ULTRA_MS, weekly: ULTRA_MS, blitz: BLITZ_MS };   // modes that end on a clock
-const VERSION = '2.0.0';   // also in CHANGELOG.md
+const VERSION = '2.1.0';   // also in CHANGELOG.md
 const THEMES = ['neon', 'aero', 'gameboy', 'sunset', 'ocean', 'matrix', 'candy', 'paper', 'blueprint', 'notebook', 'newsprint', 'sticky', 'chalk', 'contrast', 'mine', 'festive', 'spooky'];
 const MODE_NAMES = {
   marathon: 'Marathon', sprint: 'Sprint 40', ultra: 'Ultra 2:00', hard: 'Hard', zen: 'Zen',
@@ -3113,6 +3126,7 @@ function feedReplay() {   // called at the start of each step: do the key presse
 }
 function exitReplay() {
   if (!replaying) return;
+  if (replayData && replayData.live) { replaying = false; replayData = null; replaySpeed = 1; specStop(); ended = true; startMode('marathon'); return; }   // leaving a match you were watching
   replaying = false; replayData = null; replaySpeed = 1;
   ended = true;                         // so the replayed game is not counted as a session
   startMode(mode === 'puzzle' && customPuzzle ? 'puzzle' : mode, customPuzzle ? { puzzle: customPuzzle } : null);
@@ -3700,7 +3714,7 @@ function netOnMessage(text) {   // anything from the other computer is untrusted
   } else if (m.t === 'rematch' && net.role === 'host') netStartGame();
 }
 function netBegin(gid, s1, s2, vs) {
-  net.gid = gid;
+  net.gid = gid; net.game = { g: gid, s1, s2, vs };
   hidePanel(); paused = false; appEl.classList.remove('paused');
   startMode('online', { s1, s2, vs });
 }
@@ -3711,6 +3725,7 @@ function netStartGame() {   // host: a new match (also a rematch)
   const vs = cleanVs(vsOpts);   // the host's options rule the match (both screens must play the same game)
   netSend({ t: 'start', g: gid, s1, s2, vs });
   netBegin(gid, s1, s2, vs);
+  if (typeof specStartAll === 'function') specStartAll();   // spectators follow the new match
 }
 function netRematch() {
   if (!net || !net.open) { openPanel('net'); return; }
@@ -3731,6 +3746,7 @@ function netLost() {
   }
 }
 function netClose() {
+  if (typeof specCloseAll === 'function') specCloseAll();
   const n = net; net = null;
   if (n && n.open) { try { n.ch.send(JSON.stringify({ t: 'bye' })); } catch (e) { /* ignore */ } }
   if (n) { try { n.ch.close(); } catch (e) { /* ignore */ } }
@@ -3885,6 +3901,155 @@ function bindNet() {
 }
 PANEL_HOOKS.net = () => { const ice = loadIce(); $('iceUrl').value = ice.url; $('iceUser').value = ice.user; $('iceCred').value = ice.cred;
    if (!net) netSay(typeof RTCPeerConnection === 'undefined' ? 'This browser has no WebRTC, so online play will not work.' : 'One of you hosts, the other joins.', typeof RTCPeerConnection === 'undefined'); };
+</script>
+<script>
+// spectate.js: friends can WATCH an Online 2P match, live, read-only.
+// The host adds a spectator by swapping codes (like a player does). The spectator's browser then plays the match as a live replay:
+// it receives the seeds and every key press, runs the same deterministic game, and only runs steps the host has finished.
+// The spectator cannot send anything that the host acts on. Needs: net.js (rtcConfig, waitIce, packDesc, unpackDesc), replay.js, main.js state.
+const SPEC_MAX = 6;                    // spectators per match
+const SPEC_CHUNK = 200;                // key presses per history message
+const SPEC_MAX_TEXT = 20000;
+let specs = [];                        // host: [{ ch, idx, pc }]  idx = how many recorded key presses it has been sent
+let specPending = null;                // host: { pc } while waiting for a spectator's reply code
+let specWatch = null;                  // spectator: { ch, pc } while watching
+
+// ---------- host ----------
+function specCount() { return specs.filter((s) => s.ch.readyState === 'open').length; }
+async function specHostCode() {   // -> the code to send to the person who wants to watch
+  if (!net || net.role !== 'host' || !net.open) throw new Error('Connect with your opponent first, then add spectators.');
+  if (specCount() >= SPEC_MAX) throw new Error('That is the most spectators (' + SPEC_MAX + ').');
+  if (typeof RTCPeerConnection === 'undefined') throw new Error('This browser has no WebRTC.');
+  if (specPending) { try { specPending.pc.close(); } catch (e) { /* ignore */ } }
+  const pc = new RTCPeerConnection(rtcConfig());
+  const ch = pc.createDataChannel('spectate');
+  specPending = { pc, ch };
+  ch.addEventListener('open', () => specAdd(ch, pc));
+  await pc.setLocalDescription(await pc.createOffer());
+  await waitIce(pc);
+  return packDesc(pc.localDescription);
+}
+async function specHostAccept(answerText) {
+  const d = unpackDesc(answerText, 'answer');
+  if (!d || !specPending) throw new Error('That is not a reply code from a spectator.');
+  await specPending.pc.setRemoteDescription(d);
+}
+function specSend(sp, o) { try { sp.ch.send(JSON.stringify(o)); return true; } catch (e) { return false; } }
+function specAdd(ch, pc) {
+  if (!net || net.role !== 'host' || specCount() >= SPEC_MAX) { try { ch.close(); } catch (e) { /* ignore */ } return null; }
+  const sp = { ch, pc, idx: 0 };
+  ch.onmessage = (e) => { try { const m = JSON.parse(e.data); if (m && m.t === 'bye') specDrop(sp); } catch (err) { /* the host ignores everything else a spectator sends */ } };
+  ch.onclose = () => specDrop(sp);
+  specs.push(sp);
+  specPending = null;
+  specIntro(sp);
+  specSay();
+  return sp;
+}
+function specDrop(sp) { specs = specs.filter((s) => s !== sp); try { sp.ch.close(); } catch (e) { /* ignore */ } specSay(); }
+function specSay() { const e = $('specCount'); if (e) e.textContent = specCount() ? specCount() + ' watching' : 'Nobody is watching yet.'; }
+// tell a new spectator about the current match, send the key presses so far, then keep them up to date
+function specIntro(sp) {
+  if (!net || !net.game) return;   // no match yet: they get 'sstart' when it begins
+  specSend(sp, { t: 'sstart', g: net.game.g, s1: net.game.s1, s2: net.game.s2, vs: net.game.vs });
+  sp.idx = 0; specFlush(sp, true);
+}
+function specStartAll() {   // host: a match (or a rematch) just began
+  specs.forEach((sp) => { specSend(sp, { t: 'sstart', g: net.game.g, s1: net.game.s1, s2: net.game.s2, vs: net.game.vs }); sp.idx = 0; });
+}
+function specFlush(sp, force) {   // send any recorded key presses the spectator does not have yet, and how far the match has got
+  const list = recording ? recording.inputs : [];
+  while (sp.idx < list.length) {
+    const part = list.slice(sp.idx, sp.idx + SPEC_CHUNK);
+    if (!specSend(sp, { t: 'sh', l: part })) return;
+    sp.idx += part.length;
+  }
+  if (force || ended || simStep % 6 === 0 || sp.idx !== sp.sentIdx) { specSend(sp, { t: 'sn', s: simStep }); }
+  sp.sentIdx = sp.idx;
+}
+function specBroadcast() {   // host: called after every step
+  if (!specs.length || mode !== 'online') return;
+  specs.forEach((sp) => { if (sp.ch.readyState === 'open') specFlush(sp, false); });
+}
+function specCloseAll() { specs.slice().forEach((sp) => { specSend(sp, { t: 'sbye' }); try { sp.ch.close(); } catch (e) { /* ignore */ } }); specs = []; specSay(); }
+
+// ---------- spectator ----------
+async function specJoinReply(offerText) {   // -> the reply code to send back to the host
+  const d = unpackDesc(offerText, 'offer');
+  if (!d) throw new Error('That is not a spectator code from the host.');
+  if (typeof RTCPeerConnection === 'undefined') throw new Error('This browser has no WebRTC.');
+  specLeave();
+  const pc = new RTCPeerConnection(rtcConfig());
+  specWatch = { pc, ch: null };
+  pc.addEventListener('datachannel', (e) => {
+    specWatch.ch = e.channel;
+    e.channel.onmessage = (ev) => specOnMessage(ev.data);
+    e.channel.onclose = () => specEnded('The match connection closed.');
+  });
+  await pc.setRemoteDescription(d);
+  await pc.setLocalDescription(await pc.createAnswer());
+  await waitIce(pc);
+  return packDesc(pc.localDescription);
+}
+function specAttach(ch) {   // (tests) use any channel-like object
+  specWatch = { pc: null, ch };
+  ch.onmessage = (ev) => specOnMessage(ev && typeof ev === 'object' && 'data' in ev ? ev.data : ev);
+  ch.onclose = () => specEnded('The match connection closed.');
+}
+const specInt = (n, lo, hi) => Number.isInteger(n) && n >= lo && n <= hi;
+const specEntry = (e) => Array.isArray(e) && e.length === 3 && specInt(e[0], 0, 1e7) && specInt(e[1], 1, 2) && specInt(e[2], 0, REPLAY_ACTIONS.length - 1);
+function specOnMessage(text) {   // anything from the network is checked before use
+  if (!specWatch || typeof text !== 'string' || text.length > SPEC_MAX_TEXT) return;
+  let m; try { m = JSON.parse(text); } catch (e) { return; }
+  if (!m || typeof m !== 'object') return;
+  if (m.t === 'sstart') {
+    if (!specInt(m.g, 1, 1e9) || !specInt(m.s1, 0, 4294967295) || !specInt(m.s2, 0, 4294967295)) return;
+    specBegin(m.s1, m.s2, cleanVs(m.vs));
+  } else if (m.t === 'sh') {
+    if (!replayData || !replayData.live || !Array.isArray(m.l) || m.l.length > SPEC_CHUNK || !m.l.every(specEntry)) return;
+    let last = replayData.inputs.length ? replayData.inputs[replayData.inputs.length - 1][0] : 0;
+    for (const e of m.l) { if (e[0] < last) return; last = e[0]; }   // key presses arrive in order
+    m.l.forEach((e) => replayData.inputs.push([e[0], e[1], e[2]]));
+  } else if (m.t === 'sn') {
+    if (!replayData || !replayData.live || !specInt(m.s, 0, 1e7)) return;
+    if (m.s > replayData.known) replayData.known = m.s;
+  } else if (m.t === 'sbye') specEnded('The host closed the match.');
+}
+function specBegin(s1, s2, vs) {
+  hidePanel(); paused = false; appEl.classList.remove('paused');
+  replaying = true;
+  replayData = { inputs: [], mode: 'online', from: 0, stop: 0, fast: false, live: true, known: 0 };
+  replayPos = 0; replaySpeed = 1;
+  startMode('online', { s1, s2, vs });
+  g1.tag.textContent = 'PLAYER 1 (HOST) · WATCHING'; g2.tag.textContent = 'PLAYER 2';
+  refreshReplayUI();
+}
+function specEnded(why) {
+  if (!specWatch) return;
+  const live = replayData && replayData.live;
+  if (live && !ended) notice('Spectating', why);
+}
+function specLeave() {
+  const w = specWatch; specWatch = null;
+  if (w && w.ch) { try { w.ch.send(JSON.stringify({ t: 'bye' })); } catch (e) { /* ignore */ } try { w.ch.close(); } catch (e) { /* ignore */ } }
+  if (w && w.pc) { try { w.pc.close(); } catch (e) { /* ignore */ } }
+}
+const specLive = () => !!(replaying && replayData && replayData.live);
+function specStop() { specLeave(); }
+
+function bindSpectate() {
+  const fail = (id, e) => { $(id).textContent = e && e.message ? e.message : 'Something went wrong.'; $(id).classList.add('bad'); };
+  const ok = (id, t) => { $(id).textContent = t; $(id).classList.remove('bad'); };
+  $('specAdd').addEventListener('click', async () => {
+    try { ok('specMsg', 'Making a code…'); $('specOffer').value = await specHostCode(); $('specHostBox').classList.remove('hidden'); ok('specMsg', 'Send this code to your spectator, then paste their reply below.'); } catch (e) { fail('specMsg', e); }
+  });
+  $('specConnect').addEventListener('click', async () => { try { await specHostAccept($('specAnswerIn').value); ok('specMsg', 'Connecting…'); } catch (e) { fail('specMsg', e); } });
+  $('specCopyOffer').addEventListener('click', () => copyText($('specOffer').value, null).then((c) => ok('specMsg', c ? 'Copied ✓' : 'Select the code and copy it by hand.')));
+  $('specJoin').addEventListener('click', async () => {
+    try { ok('specJoinMsg', 'Making your reply…'); $('specReply').value = await specJoinReply($('specJoinIn').value); ok('specJoinMsg', 'Send this reply back to the host. The match appears by itself.'); } catch (e) { fail('specJoinMsg', e); }
+  });
+  PANEL_HOOKS.net = ((old) => () => { if (old) old(); specSay(); })(PANEL_HOOKS.net);
+}
 </script>
 <script>
 // maker.js: the puzzle maker (draw a board, pick the pieces, check it can be solved, play it, share a link)
@@ -5254,6 +5419,7 @@ function registerPwa() {
 // main.js: the main loop (fixed steps), help / theme, the button wiring and startup. Loaded last.
 function tick(dt) {
   if (paused || helpOpen || menuOpen || ended || viewClassic) return;
+  if (replaying && replayData && replayData.live && simStep >= replayData.known) return;   // spectating: wait for the host to get further
   if (replaying) feedReplay();   // (a replay supplies the key presses itself)
   else if (mode === 'online') { if (!netCanStep()) return; advanceHeld(dt); netStep(); }   // wait for the other player's keys, then run the step
   else advanceHeld(dt);
@@ -5263,6 +5429,7 @@ function tick(dt) {
   simStep++;
   endGame();
   if (mode === 'coop') coopUI();
+  if (typeof specBroadcast === 'function') specBroadcast();
   if (mode === 'rogue') { if (!rogueCheck()) rogueHud(); }
 }
 
@@ -5303,7 +5470,7 @@ function setTheme(name) {
 document.addEventListener('keydown', keydown);
 document.addEventListener('keyup', keyup);
 if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('blur', releaseAll);
-$('verNote').textContent = 'Version ' + VERSION + ' · made by Mikey-0000'; bindSeason(); bindPad(); bindAnalysis(); bindKeypad(); bindBackup(); bindLang(); bindTheme(); bindVs(); bindSeries(); bindCampaign(); bindSwipe(); bindDrills(); bindShare(); bindOnline(); bindNet();
+$('verNote').textContent = 'Version ' + VERSION + ' · made by Mikey-0000'; bindSeason(); bindSpectate(); bindPad(); bindAnalysis(); bindKeypad(); bindBackup(); bindLang(); bindTheme(); bindVs(); bindSeries(); bindCampaign(); bindSwipe(); bindDrills(); bindShare(); bindOnline(); bindNet();
 bindMenu(); bindStats(); bindReplay(); bindMaker(); bindRules();
 $('btnRules').addEventListener('click', (e) => { openPanel('rules'); e.currentTarget.blur(); });
 $('btnStats').addEventListener('click', (e) => { openPanel('stats'); e.currentTarget.blur(); });

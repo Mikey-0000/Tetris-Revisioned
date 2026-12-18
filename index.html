@@ -286,6 +286,19 @@
       <div class="mbtns tight"><button id="iceSave">Save relay</button></div>
     </details>
     <p id="netStatus" class="note"></p>
+    <h3>Spectators</h3>
+    <p class="note">Friends can watch your match live (read-only). Connect with your opponent first, then add each spectator the same way: send them a code, paste back their reply. Up to 6.</p>
+    <div class="mbtns tight"><button id="specAdd">Add a spectator</button><span id="specCount" class="note">Nobody is watching yet.</span></div>
+    <div id="specHostBox" class="hidden">
+      <textarea id="specOffer" class="codebox" rows="2" readonly aria-label="Spectator code"></textarea><button id="specCopyOffer">Copy code</button>
+      <textarea id="specAnswerIn" class="codebox" rows="2" placeholder="Paste the spectator's reply here" aria-label="Spectator reply"></textarea><button id="specConnect">Connect spectator</button>
+    </div>
+    <p id="specMsg" class="note"></p>
+    <h3>Watch a friend's match</h3>
+    <textarea id="specJoinIn" class="codebox" rows="2" placeholder="Paste the code the host sent you" aria-label="Spectator code from the host"></textarea>
+    <div class="mbtns tight"><button id="specJoin">Make my reply</button></div>
+    <textarea id="specReply" class="codebox" rows="2" readonly aria-label="Your reply code"></textarea>
+    <p id="specJoinMsg" class="note"></p>
     <div class="mbtns"><button id="netClose">Close</button></div>
   </div>
   <div class="mpanel" id="panel-online" role="dialog" aria-modal="true" aria-label="Online scores">
@@ -421,6 +434,7 @@
 <script src="js/share.js"></script>
 <script src="js/online.js"></script>
 <script src="js/net.js"></script>
+<script src="js/spectate.js"></script>
 <script src="js/maker.js"></script>
 <script src="js/rules.js"></script>
 <script src="js/drills.js"></script>

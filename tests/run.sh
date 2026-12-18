@@ -21,6 +21,7 @@ echo "== newmodes";  node tests/newmodes.test.js
 echo "== analysis";  node tests/analysis.test.js
 echo "== pad";       node tests/pad.test.js
 echo "== netcheck";  node tests/netcheck.test.js
+echo "== spectate";  node tests/spectate.test.js
 echo "== packs";    node tests/packs.test.js
 echo "== social";   node tests/social.test.js
 echo "== worker";   node tests/worker.test.js 2>/dev/null

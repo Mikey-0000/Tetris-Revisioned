@@ -68,7 +68,7 @@ function netOnMessage(text) {   // anything from the other computer is untrusted
   } else if (m.t === 'rematch' && net.role === 'host') netStartGame();
 }
 function netBegin(gid, s1, s2, vs) {
-  net.gid = gid;
+  net.gid = gid; net.game = { g: gid, s1, s2, vs };
   hidePanel(); paused = false; appEl.classList.remove('paused');
   startMode('online', { s1, s2, vs });
 }
@@ -79,6 +79,7 @@ function netStartGame() {   // host: a new match (also a rematch)
   const vs = cleanVs(vsOpts);   // the host's options rule the match (both screens must play the same game)
   netSend({ t: 'start', g: gid, s1, s2, vs });
   netBegin(gid, s1, s2, vs);
+  if (typeof specStartAll === 'function') specStartAll();   // spectators follow the new match
 }
 function netRematch() {
   if (!net || !net.open) { openPanel('net'); return; }
@@ -99,6 +100,7 @@ function netLost() {
   }
 }
 function netClose() {
+  if (typeof specCloseAll === 'function') specCloseAll();
   const n = net; net = null;
   if (n && n.open) { try { n.ch.send(JSON.stringify({ t: 'bye' })); } catch (e) { /* ignore */ } }
   if (n) { try { n.ch.close(); } catch (e) { /* ignore */ } }

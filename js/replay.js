@@ -99,6 +99,7 @@ function feedReplay() {   // called at the start of each step: do the key presse
 }
 function exitReplay() {
   if (!replaying) return;
+  if (replayData && replayData.live) { replaying = false; replayData = null; replaySpeed = 1; specStop(); ended = true; startMode('marathon'); return; }   // leaving a match you were watching
   replaying = false; replayData = null; replaySpeed = 1;
   ended = true;                         // so the replayed game is not counted as a session
   startMode(mode === 'puzzle' && customPuzzle ? 'puzzle' : mode, customPuzzle ? { puzzle: customPuzzle } : null);

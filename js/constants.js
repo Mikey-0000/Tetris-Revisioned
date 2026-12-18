@@ -13,7 +13,7 @@ const SPRINT_GOAL = 40, ULTRA_MS = 120000;
 const QUEUE_LEN = 5;                                  // pieces drawn ahead (the "Next" setting only decides how many are shown)
 const FLIP_MS = 12000, BLITZ_PHASE_MS = 30000, BLITZ_MS = 180000, INVIS_MS = 1600, CHEESE_ROWS = 10;
 const TIME_LIMIT = { ultra: ULTRA_MS, daily: ULTRA_MS, weekly: ULTRA_MS, blitz: BLITZ_MS };   // modes that end on a clock
-const VERSION = '2.0.0';   // also in CHANGELOG.md
+const VERSION = '2.1.0';   // also in CHANGELOG.md
 const THEMES = ['neon', 'aero', 'gameboy', 'sunset', 'ocean', 'matrix', 'candy', 'paper', 'blueprint', 'notebook', 'newsprint', 'sticky', 'chalk', 'contrast', 'mine', 'festive', 'spooky'];
 const MODE_NAMES = {
   marathon: 'Marathon', sprint: 'Sprint 40', ultra: 'Ultra 2:00', hard: 'Hard', zen: 'Zen',

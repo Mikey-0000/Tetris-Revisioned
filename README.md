@@ -8,17 +8,21 @@ A browser Tetris with two games in one page: **Modern** and **Classic**. No inst
 
 ## What is in it
 
-**Modes:** Marathon, Sprint 40, Ultra 2:00, Hard, Zen, Survival, **Cheese race** (dig through garbage), **Invisible** (blocks fade after landing), **Flip** (the board flips every so often), **Blitz** (mixes them), **Custom** (your own start level, gravity, hold, lock delay; save presets), Daily, **Weekly** (same pieces for everyone, plus a twist), Trainer, Puzzle, 2 Players, vs Computer (Easy / Medium / Hard), and **Online 2P**.
+**Modes:** Marathon, Sprint 40, Ultra 2:00, Hard, Zen, Survival, **Cheese race** (dig through garbage), **Invisible** (blocks fade after landing), **Flip** (the board flips every so often), **Blitz** (mixes them), **Custom** (your own start level, gravity, hold, lock delay; save presets), Daily, **Weekly** (same pieces for everyone, plus a twist), Trainer, Puzzle, 2 Players, vs Computer (Easy / Medium / Hard), **Co-op**, **Roguelike run** and **Online 2P** (with up to 6 spectators).
 
 **Puzzles:** four packs (Classic 16, T-spin school, Perfect clears, Speed) with 1 to 3 stars for fewest moves (or fastest time). A puzzle maker checks your puzzle can be solved and gives a share link.
 
 **Trainer drills:** free stacking, downstacking, T-spin setups (left and right, exact hint) and a fixed opener.
 
-**Play your way:** 3 to 5 next pieces or a 7-bag viewer, colourblind patterns, four sound packs (synth, chiptune, soft piano, retro arcade), rebindable keys, gamepad, swipe controls and a bigger board on phones in portrait, 13 themes with their own line-clear effects (Notebook scribble, Matrix rain, Chalkboard smudge).
+**Play your way:** 3 to 5 next pieces or a 7-bag viewer, colourblind patterns, seven sound packs (synth, chiptune, soft piano, retro arcade, bells, bubble, laser), rebindable keys, gamepad, swipe controls and a bigger board on phones in portrait, 15 themes with their own line-clear effects (Notebook scribble, Matrix rain, Chalkboard smudge).
 
 **Play with others:** **Campaign** (12 stages), **Tournaments** (Gauntlet and a 4-player bracket), **2P options** (garbage messiness, combo attacks, attack strength, handicap), and the trainer explains why a placement was worse than the computer's.
 
-**Everyone can play:** High contrast theme, Reduce motion, left-hand and right-hand key layouts, screen-reader announcements, **My theme** (pick ten colours, share as a link), **Backup** (export and import everything), and menus in Español, Français and Deutsch (menus and titles only; help text and in-game messages stay English).
+**Everyone can play:** High contrast theme, Reduce motion, left-hand and right-hand key layouts, screen-reader announcements, **My theme** (pick ten colours, share as a link), **Backup** (export and import everything), and menus in Español, Français, Deutsch, Italiano and Português (menus and titles only; help text and in-game messages stay English).
+
+**Live key pad:** six on-screen keys that show your real bindings (WASD included) and light up when a key, pad button or swipe is used; they also work by touch and can be dragged and resized.
+
+**Learn:** replay analysis with a finesse check, practise from any moment of a replay, take over a replay, streaks and a calendar, gamepad button mapping with rumble.
 
 **Remember and share:** stats with graphs, 29 achievements, replays (1x/2x/4x) that you can **share as a link** (or just a **highlight** of it), and **Race my best**: a ghost of your best run plays beside you on the very same pieces.
 
@@ -76,7 +80,9 @@ Scripts are plain `<script>` tags, not ES modules, so the page works from disk.
 ## Not done / not tested
 - Online 2P was tested with two real WebRTC connections inside one browser, not across two different networks.
 - The Worker was tested against a real SQLite database wearing a D1 shape, but never deployed.
-- Spectators for Online 2P and an opener library (DT cannon, PCO) are not built.
+- Spectators were tested with a real WebRTC loopback inside one browser (host, player and spectator matched step for step), not across networks. "Test my connection" lets you check your own network.
+- The opener library (DT cannon, PCO) and battle royale are not built.
+- Translations were not checked by native speakers.
 - Wrapping as a desktop/Android app: see `docs/WRAP.md` (untested).
 - Languages cover menus and titles only.
 
